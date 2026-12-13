@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
+import '../../../../core/database/database_provider.dart';
 import '../../../producto/domain/entities/producto.dart';
-import '../../data/local/despensa_memoria_repositorio.dart';
+import '../../data/local/despensa_drift_repositorio.dart';
 import '../../domain/entities/despensa_item.dart';
 import '../../domain/repositories/despensa_repositorio.dart';
 
 final despensaRepositorioProvider = Provider<DespensaRepositorio>(
-  (ref) => DespensaMemoriaRepositorio(),
+  (ref) => DespensaDriftRepositorio(ref.watch(appDatabaseProvider)),
 );
 
 class DespensaNotifier extends AsyncNotifier<List<DespensaItem>> {
@@ -15,10 +17,13 @@ class DespensaNotifier extends AsyncNotifier<List<DespensaItem>> {
   @override
   Future<List<DespensaItem>> build() => _repo.obtenerTodos();
 
-  Future<void> anadir(String nombre) async {
-    final id = DateTime.now().microsecondsSinceEpoch.toString();
+    Future<void> anadir(String nombre) async {
+    const uuid = Uuid();
     await _repo.anadir(
-      DespensaItem(id: id, producto: Producto(id: id, nombre: nombre)),
+      DespensaItem(
+        id: uuid.v4(),
+        producto: Producto(id: uuid.v4(), nombre: nombre),
+      ),
     );
     state = AsyncData(await _repo.obtenerTodos());
   }

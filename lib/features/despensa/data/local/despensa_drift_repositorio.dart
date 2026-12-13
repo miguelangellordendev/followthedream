@@ -1,0 +1,88 @@
+import 'package:drift/drift.dart';
+
+// Ocultamos las clases generadas por Drift porque se llaman igual que
+// nuestras entidades de dominio (Producto, DespensaItem).
+import '../../../../core/database/app_database.dart'
+    hide Producto, DespensaItem;
+import '../../../producto/domain/entities/producto.dart';
+import '../../domain/entities/despensa_item.dart';
+import '../../domain/repositories/despensa_repositorio.dart';
+
+class DespensaDriftRepositorio implements DespensaRepositorio {
+  final AppDatabase _db;
+
+  DespensaDriftRepositorio(this._db);
+
+  @override
+  Future<List<DespensaItem>> obtenerTodos() async {
+    final query = _db.select(_db.despensaItems).join([
+      innerJoin(
+        _db.productos,
+        _db.productos.id.equalsExp(_db.despensaItems.productoId),
+      ),
+    ])
+      ..orderBy([OrderingTerm.desc(_db.despensaItems.createdAt)]);
+
+    final filas = await query.get();
+    return filas.map((fila) {
+      final item = fila.readTable(_db.despensaItems);
+      final prod = fila.readTable(_db.productos);
+      return DespensaItem(
+        id: item.id,
+        producto: Producto(
+          id: prod.id,
+          nombre: prod.nombre,
+          offBarcode: prod.offBarcode,
+        ),
+        cantidad: item.cantidad,
+        unidad: item.unidad,
+        caducaEl: item.caducaEl,
+      );
+    }).toList();
+  }
+
+  @override
+  Future<void> anadir(DespensaItem item) async {
+    await _db.transaction(() async {
+      await _db.into(_db.productos).insertOnConflictUpdate(
+            ProductosCompanion.insert(
+              id: item.producto.id,
+              nombre: item.producto.nombre,
+              offBarcode: Value(item.producto.offBarcode),
+            ),
+          );
+      await _db.into(_db.despensaItems).insert(
+            DespensaItemsCompanion.insert(
+              id: item.id,
+              productoId: item.producto.id,
+              cantidad: Value(item.cantidad),
+              unidad: Value(item.unidad),
+              caducaEl: Value(item.caducaEl),
+            ),
+          );
+    });
+  }
+
+  @override
+  Future<void> actualizar(DespensaItem item) async {
+    await _db.transaction(() async {
+      await (_db.update(_db.productos)
+            ..where((t) => t.id.equals(item.producto.id)))
+          .write(ProductosCompanion(
+        nombre: Value(item.producto.nombre),
+        offBarcode: Value(item.producto.offBarcode),
+      ));
+      await (_db.update(_db.despensaItems)..where((t) => t.id.equals(item.id)))
+          .write(DespensaItemsCompanion(
+        cantidad: Value(item.cantidad),
+        unidad: Value(item.unidad),
+        caducaEl: Value(item.caducaEl),
+      ));
+    });
+  }
+
+  @override
+  Future<void> eliminar(String id) async {
+    await (_db.delete(_db.despensaItems)..where((t) => t.id.equals(id))).go();
+  }
+}
