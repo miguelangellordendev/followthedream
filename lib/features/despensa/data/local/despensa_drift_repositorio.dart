@@ -35,6 +35,7 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
         cantidad: item.cantidad,
         unidad: item.unidad,
         caducaEl: item.caducaEl,
+        compradoEn: item.createdAt,
       );
     }).toList();
   }
@@ -79,7 +80,6 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
         .get();
 
     if (productos.isEmpty) return null;
-
     final producto = productos.first;
     return Producto(
       id: producto.id,
@@ -105,7 +105,6 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
         );
       }
     }
-
     return null;
   }
 
