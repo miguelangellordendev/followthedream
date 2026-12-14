@@ -3,73 +3,51 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/despensa_providers.dart';
 
-class DespensaScreen extends ConsumerStatefulWidget {
+class DespensaScreen extends ConsumerWidget {
   const DespensaScreen({super.key});
 
-  @override
-  ConsumerState<DespensaScreen> createState() => _DespensaScreenState();
-}
-
-class _DespensaScreenState extends ConsumerState<DespensaScreen> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _anadir() {
-    final nombre = _controller.text.trim();
-    if (nombre.isEmpty) return;
-    ref.read(despensaProvider.notifier).anadir(nombre);
-    _controller.clear();
+  String _etiquetaCompra(DateTime? fecha) {
+    if (fecha == null) return 'Fecha no disponible';
+    final ahora = DateTime.now();
+    final hoy = DateTime(ahora.year, ahora.month, ahora.day);
+    final dia = DateTime(fecha.year, fecha.month, fecha.day);
+    final diferencia = hoy.difference(dia).inDays;
+    if (diferencia == 0) return 'Comprado hoy';
+    if (diferencia == 1) return 'Comprado ayer';
+    return 'Comprado el ${fecha.day.toString().padLeft(2, '0')}/${fecha.month.toString().padLeft(2, '0')}/${fecha.year}';
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final despensa = ref.watch(despensaProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Mi despensa')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    decoration: const InputDecoration(
-                      hintText: 'Añadir producto',
-                      border: OutlineInputBorder(),
-                    ),
-                    onSubmitted: (_) => _anadir(),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton(onPressed: _anadir, child: const Icon(Icons.add)),
-              ],
-            ),
-            const SizedBox(height: 16),
+            Text('Despensa', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 24),
             Expanded(
               child: despensa.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(child: Text('Error: $e')),
+                error: (e, _) => Center(child: Text('No se pudo cargar la despensa: $e')),
                 data: (items) => items.isEmpty
-                    ? const Center(child: Text('Tu despensa está vacía'))
-                    : ListView.builder(
+                    ? const Center(child: Text('Todavía no tienes productos en casa.'))
+                    : ListView.separated(
                         itemCount: items.length,
+                        separatorBuilder: (_, __) => const Divider(height: 1),
                         itemBuilder: (context, i) {
                           final item = items[i];
                           return ListTile(
-                            title: Text(item.producto.nombre),
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(item.producto.nombre, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            subtitle: Text(_etiquetaCompra(item.compradoEn)),
                             trailing: IconButton(
+                              tooltip: 'Eliminar de la despensa',
                               icon: const Icon(Icons.delete_outline),
-                              onPressed: () => ref
-                                  .read(despensaProvider.notifier)
-                                  .eliminar(item.id),
+                              onPressed: () => ref.read(despensaProvider.notifier).eliminar(item.id),
                             ),
                           );
                         },
