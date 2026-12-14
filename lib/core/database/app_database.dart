@@ -29,7 +29,7 @@ class DespensaItems extends Table {
 
 @DriftDatabase(tables: [Productos, DespensaItems])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor], {bool cargarDatosDemo = false})
+  AppDatabase([QueryExecutor? executor, bool cargarDatosDemo = false])
       : _cargarDatosDemo = cargarDatosDemo,
         super(executor ?? driftDatabase(name: 'despensa'));
 
