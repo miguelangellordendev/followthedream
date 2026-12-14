@@ -13,36 +13,107 @@ class AnadirScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Añadir', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              'Añadir',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
             const SizedBox(height: 28),
-            _OpcionAnadir(
-              icon: Icons.edit_outlined,
-              titulo: 'Añadir manualmente',
-              descripcion: 'Escribe lo que necesitas comprar',
+            _OpcionDestacada(
               onTap: onAnadirManual,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 2),
             const _OpcionAnadir(
               icon: Icons.qr_code_scanner,
               titulo: 'Escanear código de barras',
-              descripcion: 'Próximamente',
-              proximo: true,
+              descripcion: 'Lee el código del envase y añádelo al momento.',
             ),
-            const SizedBox(height: 12),
             const _OpcionAnadir(
               icon: Icons.camera_alt_outlined,
               titulo: 'Fotografiar producto',
-              descripcion: 'Próximamente',
-              proximo: true,
+              descripcion: 'Haz una foto del producto que tienes delante.',
             ),
-            const SizedBox(height: 12),
             const _OpcionAnadir(
               icon: Icons.receipt_long_outlined,
-              titulo: 'Escanear ticket',
-              descripcion: 'Próximamente',
-              proximo: true,
+              titulo: 'Escanear ticket de compra',
+              descripcion: 'Pasa el ticket y reparte todos los productos de una vez.',
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OpcionDestacada extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _OpcionDestacada({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFF176B4A),
+      borderRadius: BorderRadius.circular(26),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(26),
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(
+                      Icons.edit_outlined,
+                      color: Color(0xFFFFFDF8),
+                      size: 25,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFFFFDF8),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.arrow_forward,
+                      color: Color(0xFF176B4A),
+                      size: 20,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'Añadir manualmente',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: const Color(0xFFFFFDF8),
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Escribe el nombre del producto y apárcalo en tu lista de la compra.',
+                style: TextStyle(
+                  color: Color(0xFFD7E7DB),
+                  fontSize: 15,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -53,29 +124,78 @@ class _OpcionAnadir extends StatelessWidget {
   final IconData icon;
   final String titulo;
   final String descripcion;
-  final VoidCallback? onTap;
-  final bool proximo;
 
   const _OpcionAnadir({
     required this.icon,
     required this.titulo,
     required this.descripcion,
-    this.onTap,
-    this.proximo = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = proximo ? const Color(0xFF9A9D91) : const Color(0xFF315B3B);
-    return ListTile(
-      onTap: onTap,
-      enabled: !proximo,
-      tileColor: Colors.white.withValues(alpha: 0.65),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      leading: Icon(icon, color: color),
-      title: Text(titulo, style: TextStyle(fontWeight: FontWeight.w600, color: proximo ? color : null)),
-      subtitle: Text(descripcion),
-      trailing: proximo ? null : const Icon(Icons.arrow_forward_ios, size: 16),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFEFB),
+        border: Border.all(color: const Color(0xFFE7E5DC)),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0EDE4),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Icon(icon, color: const Color(0xFF66766B), size: 23),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  titulo,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF26352D),
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  descripcion,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    height: 1.4,
+                    color: Color(0xFF66766B),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0EDE4),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: const Text(
+              'Próximamente',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.3,
+                color: Color(0xFF66766B),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
