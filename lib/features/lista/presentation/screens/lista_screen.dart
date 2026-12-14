@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +14,8 @@ class ListaScreen extends ConsumerStatefulWidget {
 
 class _ListaScreenState extends ConsumerState<ListaScreen> {
   final _controller = TextEditingController();
+  final Set<String> _completando = {};
+  final Set<String> _eliminando = {};
 
   @override
   void dispose() {
@@ -19,11 +23,56 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
     super.dispose();
   }
 
+  void _mostrarMensaje(String mensaje) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.check_circle_outline, color: Color(0xFF9FD3B2)),
+              const SizedBox(width: 10),
+              Expanded(child: Text(mensaje)),
+            ],
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF26352D),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          duration: const Duration(milliseconds: 2200),
+        ),
+      );
+  }
+
   Future<void> _anadir() async {
     final nombre = _controller.text.trim();
     if (nombre.isEmpty) return;
-    await ref.read(listaPendienteProvider.notifier).anadir(nombre);
+    final anadido = await ref.read(listaPendienteProvider.notifier).anadir(nombre);
+    if (!mounted) return;
     _controller.clear();
+    if (!anadido) _mostrarMensaje('Ya está en tu lista');
+  }
+
+  Future<void> _marcarComprado(String id, String nombre) async {
+    if (_completando.contains(id) || _eliminando.contains(id)) return;
+    setState(() => _completando.add(id));
+    await Future<void>.delayed(const Duration(milliseconds: 420));
+    if (!mounted) return;
+    await ref.read(listaPendienteProvider.notifier).marcarComprado(id);
+    if (!mounted) return;
+    setState(() => _completando.remove(id));
+    _mostrarMensaje('$nombre pasa a la despensa');
+  }
+
+  Future<void> _eliminar(String id) async {
+    if (_completando.contains(id) || _eliminando.contains(id)) return;
+    setState(() => _eliminando.add(id));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!mounted) return;
+    await ref.read(listaPendienteProvider.notifier).eliminar(id);
+    if (!mounted) return;
+    setState(() => _eliminando.remove(id));
   }
 
   @override
@@ -112,88 +161,157 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => Center(child: Text('Error: $e')),
                 data: (items) => items.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'Todo comprado',
-                          style: TextStyle(color: Color(0xFF718071)),
-                        ),
-                      )
+                    ? const _EstadoVacioCompra()
                     : ListView.separated(
                         padding: const EdgeInsets.only(bottom: 8),
                         itemCount: items.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final item = items[index];
-                          return Container(
-                            constraints: const BoxConstraints(minHeight: 66),
-                            padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFFEFB),
-                              border: Border.all(
-                                color: const Color(0xFFE7E5DC),
-                              ),
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                            child: Row(
-                              children: [
-                                Semantics(
-                                  button: true,
-                                  label: 'Marcar ${item.nombre} como comprado',
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    shape: const CircleBorder(),
-                                    child: InkWell(
-                                      customBorder: const CircleBorder(),
-                                      onTap: () => ref
-                                          .read(listaPendienteProvider.notifier)
-                                          .marcarComprado(item.id),
-                                      child: Container(
-                                        width: 28,
-                                        height: 28,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: const Color(0xFF8EA197),
-                                            width: 1.5,
-                                          ),
-                                          color: const Color(0xFFFFFEFB),
-                                        ),
-                                        child: const Icon(
-                                          Icons.check,
-                                          size: 16,
-                                          color: Colors.transparent,
-                                        ),
+                          final completando = _completando.contains(item.id);
+                          final eliminando = _eliminando.contains(item.id);
+                          return AnimatedSize(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.ease,
+                            alignment: Alignment.topCenter,
+                            child: eliminando
+                                ? const SizedBox(width: double.infinity, height: 0)
+                                : AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    constraints: const BoxConstraints(minHeight: 66),
+                                    padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+                                    decoration: BoxDecoration(
+                                      color: completando
+                                          ? const Color(0xFFE8EFE7)
+                                          : const Color(0xFFFFFEFB),
+                                      border: Border.all(
+                                        color: completando
+                                            ? const Color(0xFFCFDCCF)
+                                            : const Color(0xFFE7E5DC),
                                       ),
+                                      borderRadius: BorderRadius.circular(18),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Semantics(
+                                          button: true,
+                                          label: 'Marcar ${item.nombre} como comprado',
+                                          child: Material(
+                                            color: Colors.transparent,
+                                            shape: const CircleBorder(),
+                                            child: InkWell(
+                                              customBorder: const CircleBorder(),
+                                              onTap: () => _marcarComprado(item.id, item.nombre),
+                                              child: AnimatedContainer(
+                                                duration: const Duration(milliseconds: 200),
+                                                width: 28,
+                                                height: 28,
+                                                decoration: BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  border: Border.all(
+                                                    color: completando
+                                                        ? const Color(0xFF176B4A)
+                                                        : const Color(0xFF8EA197),
+                                                    width: 1.5,
+                                                  ),
+                                                  color: completando
+                                                      ? const Color(0xFF176B4A)
+                                                      : const Color(0xFFFFFEFB),
+                                                ),
+                                                child: Icon(
+                                                  Icons.check,
+                                                  size: 16,
+                                                  color: completando
+                                                      ? Colors.white
+                                                      : Colors.transparent,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 14),
+                                        Expanded(
+                                          child: AnimatedDefaultTextStyle(
+                                            duration: const Duration(milliseconds: 200),
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 15,
+                                              color: completando
+                                                  ? const Color(0xFF7A8179)
+                                                  : const Color(0xFF26352D),
+                                              decoration: completando
+                                                  ? TextDecoration.lineThrough
+                                                  : TextDecoration.none,
+                                              decorationThickness: 1.5,
+                                            ),
+                                            child: Text(item.nombre),
+                                          ),
+                                        ),
+                                        IconButton(
+                                          tooltip: 'Eliminar de pendientes',
+                                          visualDensity: VisualDensity.compact,
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                            size: 20,
+                                            color: Color(0xFF78847B),
+                                          ),
+                                          onPressed: () => _eliminar(item.id),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Text(
-                                    item.nombre,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Eliminar de pendientes',
-                                  visualDensity: VisualDensity.compact,
-                                  icon: const Icon(
-                                    Icons.delete_outline,
-                                    size: 20,
-                                    color: Color(0xFF78847B),
-                                  ),
-                                  onPressed: () => ref
-                                      .read(listaPendienteProvider.notifier)
-                                      .eliminar(item.id),
-                                ),
-                              ],
-                            ),
                           );
                         },
                       ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EstadoVacioCompra extends StatelessWidget {
+  const _EstadoVacioCompra();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 36, 16, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF0EDE4),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.shopping_cart_outlined,
+                color: Color(0xFF176B4A),
+                size: 25,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'Todo comprado',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF26352D),
+                  ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Escribe un producto arriba cuando algo se acabe en casa.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.5,
+                color: Color(0xFF66766B),
               ),
             ),
           ],
