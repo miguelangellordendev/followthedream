@@ -4,8 +4,9 @@ class DespensaItem {
   final String id;
   final Producto producto;
   final double cantidad;
-  final String unidad; // ud, kg, g, l, ml
+  final String unidad;
   final DateTime? caducaEl;
+  final DateTime? compradoEn;
 
   const DespensaItem({
     required this.id,
@@ -13,5 +14,6 @@ class DespensaItem {
     this.cantidad = 1,
     this.unidad = 'ud',
     this.caducaEl,
+    this.compradoEn,
   });
 }
