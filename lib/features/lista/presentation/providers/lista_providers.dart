@@ -28,16 +28,16 @@ class ListaPendienteNotifier extends AsyncNotifier<List<ListaPendiente>> {
     )).toList();
   }
 
-  Future<void> anadir(String nombre) async {
+  Future<bool> anadir(String nombre) async {
     final limpio = nombre.trim().replaceAll(RegExp(r'\s+'), ' ');
-    if (limpio.isEmpty) return;
+    if (limpio.isEmpty) return false;
     final db = ref.read(appDatabaseProvider);
     final existentes = await db.customSelect(
       'SELECT nombre FROM lista_pendientes',
     ).get();
     if (existentes.any((row) =>
         row.read<String>('nombre').toLowerCase() == limpio.toLowerCase())) {
-      return;
+      return false;
     }
     const uuid = Uuid();
     await db.customStatement(
@@ -45,6 +45,7 @@ class ListaPendienteNotifier extends AsyncNotifier<List<ListaPendiente>> {
       [uuid.v4(), limpio, DateTime.now().toIso8601String()],
     );
     await _recargar();
+    return true;
   }
 
   Future<void> eliminar(String id) async {
