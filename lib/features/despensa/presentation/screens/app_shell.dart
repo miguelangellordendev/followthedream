@@ -33,8 +33,8 @@ class _AppShellState extends State<AppShell> {
         indicatorColor: const Color(0xFFDCE8D9),
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.shopping_basket_outlined),
-            selectedIcon: Icon(Icons.shopping_basket),
+            icon: Icon(Icons.shopping_cart_outlined),
+            selectedIcon: Icon(Icons.shopping_cart),
             label: 'Compra',
           ),
           NavigationDestination(
