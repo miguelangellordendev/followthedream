@@ -60,7 +60,7 @@ Un producto con código de barras y uno manual con el mismo nombre no se fusiona
 ### Persistencia
 
 - La base local se define en `lib/core/database/app_database.dart`.
-- La versión actual del esquema es `1`.
+- La versión actual del esquema es `2`.
 - La relación entre entrada y producto es una referencia de clave foránea.
 - La operación de alta resuelve/reutiliza el producto y crea la entrada dentro de una transacción.
 
@@ -122,10 +122,11 @@ flutter analyze
 - La navegación inferior tiene tres pestañas: «Compra», «Despensa» y «Añadir».
 - En «Compra» se pueden añadir manualmente productos a «Pendientes» mediante el campo «¿Qué necesitas?».
 - Cada pendiente tiene una casilla para marcarlo como comprado; al hacerlo pasa automáticamente a la despensa.
-- «Despensa» muestra las entradas compradas y su fecha («Comprado hoy», «Comprado ayer» o «Comprado el 14 dic» para fechas anteriores).
+- «Despensa» muestra las entradas compradas y su fecha («Comprado hoy», «Comprado ayer» o fecha breve; se añade el año cuando la compra pertenece a otro año).
 - Desde la despensa se pueden eliminar entradas; desde pendientes se pueden eliminar productos.
 - En «Añadir», la opción manual vuelve a la lista de la compra. Escanear código de barras, fotografiar producto y escanear ticket se muestran como «Próximamente».
 - Los datos de lista y despensa se guardan localmente y están disponibles sin conexión. No hay cuentas ni sincronización entre dispositivos.
+- En modo debug se insertan datos de demostración únicamente si la despensa y la lista están vacías; las compilaciones de producción no los cargan.
 
 ### Persistencia de pendientes y fecha de compra
 
@@ -162,6 +163,14 @@ flutter analyze
 - Marcar un pendiente como comprado anima el check, el fondo y el tachado antes de moverlo a despensa; después muestra una confirmación «[producto] pasa a la despensa».
 - Al intentar añadir un pendiente duplicado se muestra «Ya está en tu lista».
 - La eliminación de pendientes y de entradas de despensa recupera el colapso animado de las tarjetas.
-- Las fechas de compra antiguas se muestran en formato breve («Comprado el 14 dic»); hoy y ayer conservan sus etiquetas relativas.
+- Las fechas de compra se muestran como «Comprado hoy» o «Comprado ayer» cuando corresponde. Para otras fechas se usa día y mes, añadiendo el año si es distinto del actual.
 - La pantalla «Añadir» mantiene la cabecera sin subtítulo, destaca «Añadir manualmente», completa las descripciones de las opciones «Próximamente» y mantiene un espaciado uniforme entre tarjetas.
 - Los cambios son de presentación e interacción; no alteran el esquema ni la persistencia de datos.
+
+
+### 2026-12-14 — Datos de demostración para desarrollo
+
+- En modo debug se cargan productos comprados con fechas del mes anterior y de 2025/2026, además de varios pendientes, solo cuando ambas listas están vacías.
+- La carga se ejecuta al abrir la base local y no vuelve a insertar datos si ya hay contenido.
+- En release no se activa la carga de demostración (`kDebugMode`). No requiere migración ni modifica el esquema SQLite.
+- Las fechas de años distintos del actual muestran también el año para evitar ambigüedades.
