@@ -1,7 +1,5 @@
 import 'package:drift/drift.dart';
 
-// Ocultamos las clases generadas por Drift porque se llaman igual que
-// nuestras entidades de dominio (Producto, DespensaItem).
 import '../../../../core/database/app_database.dart'
     hide Producto, DespensaItem;
 import '../../../producto/domain/entities/producto.dart';
@@ -44,17 +42,29 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
   @override
   Future<void> anadir(DespensaItem item) async {
     await _db.transaction(() async {
-      await _db.into(_db.productos).insertOnConflictUpdate(
-            ProductosCompanion.insert(
-              id: item.producto.id,
-              nombre: item.producto.nombre,
-              offBarcode: Value(item.producto.offBarcode),
-            ),
-          );
+      final barcode = item.producto.offBarcode?.trim();
+      final productoExistente = barcode == null || barcode.isEmpty
+          ? await _buscarProductoManual(item.producto.nombre)
+          : await _buscarProductoPorBarcode(barcode);
+
+      final productoId = productoExistente?.id ?? item.producto.id;
+
+      if (productoExistente == null) {
+        await _db.into(_db.productos).insert(
+              ProductosCompanion.insert(
+                id: item.producto.id,
+                nombre: item.producto.nombre.trim(),
+                offBarcode: Value(barcode == null || barcode.isEmpty
+                    ? null
+                    : barcode),
+              ),
+            );
+      }
+
       await _db.into(_db.despensaItems).insert(
             DespensaItemsCompanion.insert(
               id: item.id,
-              productoId: item.producto.id,
+              productoId: productoId,
               cantidad: Value(item.cantidad),
               unidad: Value(item.unidad),
               caducaEl: Value(item.caducaEl),
@@ -62,6 +72,45 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
           );
     });
   }
+
+  Future<Producto?> _buscarProductoPorBarcode(String barcode) async {
+    final productos = await (_db.select(_db.productos)
+          ..where((producto) => producto.offBarcode.equals(barcode)))
+        .get();
+
+    if (productos.isEmpty) return null;
+
+    final producto = productos.first;
+    return Producto(
+      id: producto.id,
+      nombre: producto.nombre,
+      offBarcode: producto.offBarcode,
+    );
+  }
+
+  Future<Producto?> _buscarProductoManual(String nombre) async {
+    final nombreNormalizado = _normalizarNombre(nombre);
+    if (nombreNormalizado.isEmpty) return null;
+
+    final productos = await (_db.select(_db.productos)
+          ..where((producto) => producto.offBarcode.isNull()))
+        .get();
+
+    for (final producto in productos) {
+      if (_normalizarNombre(producto.nombre) == nombreNormalizado) {
+        return Producto(
+          id: producto.id,
+          nombre: producto.nombre,
+          offBarcode: producto.offBarcode,
+        );
+      }
+    }
+
+    return null;
+  }
+
+  String _normalizarNombre(String nombre) =>
+      nombre.trim().replaceAll(RegExp(r'\\s+'), ' ').toLowerCase();
 
   @override
   Future<void> actualizar(DespensaItem item) async {
