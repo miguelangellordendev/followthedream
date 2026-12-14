@@ -80,12 +80,16 @@ Cambiar únicamente la lógica de consulta/alta, sin alterar tablas ni columnas,
 
 ## 6. Pruebas
 
-Las pruebas de repositorio deben cubrir como mínimo:
+Las pruebas automatizadas existentes deben cubrir como mínimo:
 
 - Reutilización de producto manual por nombre normalizado.
 - Reutilización de producto por código de barras.
 - Separación de códigos de barras distintos.
 - Eliminación de una entrada sin eliminar el producto ni otras entradas.
+- Persistencia de pendientes en SQLite y prevención de duplicados por nombre, ignorando mayúsculas/minúsculas.
+- Transición de un pendiente a una entrada de despensa al marcarlo como comprado.
+
+La PR #6 añade las dos últimas pruebas en `test/features/lista/presentation/lista_providers_test.dart`. La carga de datos demo y la migración de esquema todavía no tienen pruebas específicas.
 
 Ejecutar desde la raíz:
 
