@@ -33,5 +33,24 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? driftDatabase(name: 'despensa'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+          await m.createAll();
+          await _crearTablaPendientes();
+        },
+        onUpgrade: (m, from, to) async {
+          if (from < 2) await _crearTablaPendientes();
+        },
+      );
+
+  Future<void> _crearTablaPendientes() => customStatement('''
+    CREATE TABLE IF NOT EXISTS lista_pendientes (
+      id TEXT NOT NULL PRIMARY KEY,
+      nombre TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    )
+  ''');
 }
