@@ -23,7 +23,7 @@ class AnadirScreen extends StatelessWidget {
             _OpcionDestacada(
               onTap: onAnadirManual,
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 10),
             const _OpcionAnadir(
               icon: Icons.qr_code_scanner,
               titulo: 'Escanear código de barras',
