@@ -122,7 +122,7 @@ flutter analyze
 - La navegación inferior tiene tres pestañas: «Compra», «Despensa» y «Añadir».
 - En «Compra» se pueden añadir manualmente productos a «Pendientes» mediante el campo «¿Qué necesitas?».
 - Cada pendiente tiene una casilla para marcarlo como comprado; al hacerlo pasa automáticamente a la despensa.
-- «Despensa» muestra las entradas compradas y su fecha («Comprado hoy», «Comprado ayer» o fecha concreta).
+- «Despensa» muestra las entradas compradas y su fecha («Comprado hoy», «Comprado ayer» o «Comprado el 14 dic» para fechas anteriores).
 - Desde la despensa se pueden eliminar entradas; desde pendientes se pueden eliminar productos.
 - En «Añadir», la opción manual vuelve a la lista de la compra. Escanear código de barras, fotografiar producto y escanear ticket se muestran como «Próximamente».
 - Los datos de lista y despensa se guardan localmente y están disponibles sin conexión. No hay cuentas ni sincronización entre dispositivos.
@@ -150,7 +150,6 @@ flutter analyze
 - Los productos de «Pendientes» y «Despensa» se presentan como tarjetas individuales con fondo claro, borde sutil y esquinas redondeadas, en lugar de filas separadas por divisores.
 - El control para marcar un pendiente como comprado pasa a ser circular, siguiendo el diseño del HTML de referencia.
 - Las tarjetas de despensa muestran una ficha visual con la inicial del producto y la fecha de compra.
-- El icono de la pestaña inferior «Despensa» cambia a uno de inventario/paquete, más cercano al símbolo usado en el HTML.
 - Estos cambios afectan únicamente a presentación; no modifican el modelo de datos, la persistencia ni las reglas funcionales.
 
 
@@ -164,5 +163,5 @@ flutter analyze
 - Al intentar añadir un pendiente duplicado se muestra «Ya está en tu lista».
 - La eliminación de pendientes y de entradas de despensa recupera el colapso animado de las tarjetas.
 - Las fechas de compra antiguas se muestran en formato breve («Comprado el 14 dic»); hoy y ayer conservan sus etiquetas relativas.
-- La pantalla «Añadir» mantiene la cabecera sin subtítulo, destaca «Añadir manualmente» y completa las descripciones de las opciones que aún están «Próximamente».
+- La pantalla «Añadir» mantiene la cabecera sin subtítulo, destaca «Añadir manualmente», completa las descripciones de las opciones «Próximamente» y mantiene un espaciado uniforme entre tarjetas.
 - Los cambios son de presentación e interacción; no alteran el esquema ni la persistencia de datos.
