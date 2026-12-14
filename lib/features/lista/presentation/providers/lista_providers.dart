@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -67,7 +68,7 @@ class ListaPendienteNotifier extends AsyncNotifier<List<ListaPendiente>> {
       compradoEn: DateTime.now(),
     ));
     await db.customStatement(
-      'DELETE FROM lista_pendientes WHERE id = ?', [id],
+      'DELETE FROM lista_pendientes WHERE id = ?', [Variable.withString(id)],
     );
     await _recargar();
   }
