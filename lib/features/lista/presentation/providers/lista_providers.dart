@@ -39,9 +39,10 @@ class ListaPendienteNotifier extends AsyncNotifier<List<ListaPendiente>> {
         row.read<String>('nombre').toLowerCase() == limpio.toLowerCase())) {
       return;
     }
+    const uuid = Uuid();
     await db.customStatement(
       'INSERT INTO lista_pendientes (id, nombre, created_at) VALUES (?, ?, ?)',
-      [const Uuid().v4(), limpio, DateTime.now().toIso8601String()],
+      [uuid.v4(), limpio, DateTime.now().toIso8601String()],
     );
     await _recargar();
   }
@@ -69,7 +70,7 @@ class ListaPendienteNotifier extends AsyncNotifier<List<ListaPendiente>> {
       compradoEn: DateTime.now(),
     ));
     await db.customStatement(
-      'DELETE FROM lista_pendientes WHERE id = ?', [Variable.withString(id)],
+      'DELETE FROM lista_pendientes WHERE id = ?', [id],
     );
     ref.invalidate(despensaProvider);
     await _recargar();
