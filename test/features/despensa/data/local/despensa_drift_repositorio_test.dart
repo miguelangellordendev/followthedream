@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:followthedream/core/database/app_database.dart';
+import 'package:followthedream/core/database/app_database.dart'
+    hide Producto, DespensaItem;
 import 'package:followthedream/features/despensa/data/local/despensa_drift_repositorio.dart';
 import 'package:followthedream/features/despensa/domain/entities/despensa_item.dart';
 import 'package:followthedream/features/producto/domain/entities/producto.dart';
