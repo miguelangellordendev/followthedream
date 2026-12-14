@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/database/database_provider.dart';
 import '../../../despensa/data/local/despensa_drift_repositorio.dart';
 import '../../../despensa/domain/entities/despensa_item.dart';
+import '../../../despensa/presentation/providers/despensa_providers.dart';
 import '../../../producto/domain/entities/producto.dart';
 import '../../domain/entities/lista_pendiente.dart';
 
@@ -70,6 +71,7 @@ class ListaPendienteNotifier extends AsyncNotifier<List<ListaPendiente>> {
     await db.customStatement(
       'DELETE FROM lista_pendientes WHERE id = ?', [Variable.withString(id)],
     );
+    ref.invalidate(despensaProvider);
     await _recargar();
   }
 
