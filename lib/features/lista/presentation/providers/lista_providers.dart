@@ -39,14 +39,14 @@ class ListaPendienteNotifier extends AsyncNotifier<List<ListaPendiente>> {
     }
     await db.customStatement(
       'INSERT INTO lista_pendientes (id, nombre, created_at) VALUES (?, ?, ?)',
-      [const Uuid().v4(), limpio, DateTime.now().toIso8601String()],
+      [Variable.withString(const Uuid().v4()), Variable.withString(limpio), Variable.withString(DateTime.now().toIso8601String())],
     );
     await _recargar();
   }
 
   Future<void> eliminar(String id) async {
     await ref.read(appDatabaseProvider).customStatement(
-      'DELETE FROM lista_pendientes WHERE id = ?', [id],
+      'DELETE FROM lista_pendientes WHERE id = ?', [Variable.withString(id)],
     );
     await _recargar();
   }
