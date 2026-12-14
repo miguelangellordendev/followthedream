@@ -38,8 +38,8 @@ class _AppShellState extends State<AppShell> {
             label: 'Compra',
           ),
           NavigationDestination(
-            icon: Icon(Icons.inventory_2_outlined),
-            selectedIcon: Icon(Icons.inventory_2),
+            icon: Icon(Icons.kitchen_outlined),
+            selectedIcon: Icon(Icons.kitchen),
             label: 'Despensa',
           ),
           NavigationDestination(
