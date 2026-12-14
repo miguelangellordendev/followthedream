@@ -62,16 +62,14 @@ class ListaPendienteNotifier extends AsyncNotifier<List<ListaPendiente>> {
     final nombre = rows.first.read<String>('nombre');
     const uuid = Uuid();
     final repositorio = DespensaDriftRepositorio(db);
-    await db.transaction(() async {
-      await repositorio.anadir(DespensaItem(
-        id: uuid.v4(),
-        producto: Producto(id: uuid.v4(), nombre: nombre),
-        compradoEn: DateTime.now(),
-      ));
-      await db.customStatement(
-        'DELETE FROM lista_pendientes WHERE id = ?', [Variable.withString(id)],
-      );
-    });
+    await repositorio.anadir(DespensaItem(
+      id: uuid.v4(),
+      producto: Producto(id: uuid.v4(), nombre: nombre),
+      compradoEn: DateTime.now(),
+    ));
+    await db.customStatement(
+      'DELETE FROM lista_pendientes WHERE id = ?', [Variable.withString(id)],
+    );
     await _recargar();
   }
 
