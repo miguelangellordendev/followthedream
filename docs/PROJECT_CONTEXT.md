@@ -114,3 +114,32 @@ flutter analyze
 - No se fusionan automáticamente registros duplicados preexistentes.
 - No se modifica el esquema SQLite; por tanto, se mantiene `schemaVersion = 1`.
 - Se añaden pruebas del comportamiento de reutilización y eliminación.
+
+
+## 9. Lista de la compra y despensa
+
+- La aplicación abre inicialmente la pantalla «Lista de la compra».
+- La navegación inferior tiene tres pestañas: «Compra», «Despensa» y «Añadir».
+- En «Compra» se pueden añadir manualmente productos a «Pendientes» mediante el campo «¿Qué necesitas?».
+- Cada pendiente tiene una casilla para marcarlo como comprado; al hacerlo pasa automáticamente a la despensa.
+- «Despensa» muestra las entradas compradas y su fecha («Comprado hoy», «Comprado ayer» o fecha concreta).
+- Desde la despensa se pueden eliminar entradas; desde pendientes se pueden eliminar productos.
+- En «Añadir», la opción manual vuelve a la lista de la compra. Escanear código de barras, fotografiar producto y escanear ticket se muestran como «Próximamente».
+- Los datos de lista y despensa se guardan localmente y están disponibles sin conexión. No hay cuentas ni sincronización entre dispositivos.
+
+### Persistencia de pendientes y fecha de compra
+
+- Los pendientes se guardan como texto en la tabla auxiliar SQLite `lista_pendientes` (`id`, `nombre`, `created_at`). No crean una ficha de catálogo hasta que se marcan como comprados.
+- Al marcar un pendiente como comprado, se crea una entrada en `DespensaItems` y se elimina de `lista_pendientes`.
+- Se reutiliza `DespensaItems.createdAt` como fecha de compra; no se añade una columna nueva para ella.
+- Se evita añadir dos pendientes con el mismo nombre, ignorando mayúsculas/minúsculas. Se permiten entradas repetidas en la despensa.
+- La tabla auxiliar se crea mediante SQL administrado por la estrategia de migración de Drift. El esquema versionado pasa a `2`; las instalaciones con versión `1` crean la tabla al actualizar. Los datos existentes de despensa se conservan.
+
+### 2026-12-14 — Lista de la compra y transición automática a despensa
+
+- La pantalla inicial pasa a ser «Lista de la compra» y se incorpora navegación inferior con «Compra», «Despensa» y «Añadir».
+- Se añade la lista persistente de pendientes, con alta manual, eliminación y prevención de duplicados por nombre.
+- Marcar un pendiente como comprado lo elimina de pendientes y crea una entrada en la despensa.
+- Se reutiliza `DespensaItems.createdAt` como fecha de compra y se muestra en la pantalla de despensa.
+- Se incorpora la pantalla «Añadir» con alta manual y tres accesos informativos «Próximamente».
+- Se amplía el esquema SQLite a versión `2` para crear la tabla auxiliar `lista_pendientes`.
