@@ -25,7 +25,10 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
       'ene', 'feb', 'mar', 'abr', 'may', 'jun',
       'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
     ];
-    return 'Comprado el ${fecha.day} ${meses[fecha.month - 1]}';
+    final fechaBreve = '${fecha.day} ${meses[fecha.month - 1]}';
+    return fecha.year == ahora.year
+        ? 'Comprado el $fechaBreve'
+        : 'Comprado el $fechaBreve ${fecha.year}';
   }
 
   Future<void> _eliminar(String id) async {
