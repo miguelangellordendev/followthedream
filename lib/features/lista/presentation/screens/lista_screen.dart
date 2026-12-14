@@ -84,7 +84,7 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                     ? const Center(child: Text('Todo comprado', style: TextStyle(color: Color(0xFF718071))))
                     : ListView.separated(
                         itemCount: items.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1, indent: 42),
+                        separatorBuilder: (_, _) => const Divider(height: 1, indent: 42),
                         itemBuilder: (context, index) {
                           final item = items[index];
                           return ListTile(
