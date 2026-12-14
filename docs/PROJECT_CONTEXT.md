@@ -143,3 +143,12 @@ flutter analyze
 - Se reutiliza `DespensaItems.createdAt` como fecha de compra y se muestra en la pantalla de despensa.
 - Se incorpora la pantalla «Añadir» con alta manual y tres accesos informativos «Próximamente».
 - Se amplía el esquema SQLite a versión `2` para crear la tabla auxiliar `lista_pendientes`.
+
+
+### 2026-12-14 — Ajustes visuales de compra y despensa
+
+- Los productos de «Pendientes» y «Despensa» se presentan como tarjetas individuales con fondo claro, borde sutil y esquinas redondeadas, en lugar de filas separadas por divisores.
+- El control para marcar un pendiente como comprado pasa a ser circular, siguiendo el diseño del HTML de referencia.
+- Las tarjetas de despensa muestran una ficha visual con la inicial del producto y la fecha de compra.
+- El icono de la pestaña inferior «Despensa» cambia a uno de inventario/paquete, más cercano al símbolo usado en el HTML.
+- Estos cambios afectan únicamente a presentación; no modifican el modelo de datos, la persistencia ni las reglas funcionales.
