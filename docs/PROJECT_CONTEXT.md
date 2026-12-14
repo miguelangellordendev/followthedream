@@ -152,3 +152,17 @@ flutter analyze
 - Las tarjetas de despensa muestran una ficha visual con la inicial del producto y la fecha de compra.
 - El icono de la pestaña inferior «Despensa» cambia a uno de inventario/paquete, más cercano al símbolo usado en el HTML.
 - Estos cambios afectan únicamente a presentación; no modifican el modelo de datos, la persistencia ni las reglas funcionales.
+
+
+### 2026-12-14 — Fidelidad visual y microinteracciones
+
+- Se mantienen las cabeceras sin subtítulos; la pantalla de compra y la de despensa no añaden líneas descriptivas bajo el título.
+- La pestaña inferior «Despensa» utiliza `Icons.kitchen_outlined` y `Icons.kitchen`.
+- El estado vacío de «Pendientes» muestra un icono de carrito y los textos «Todo comprado» y «Escribe un producto arriba cuando algo se acabe en casa.».
+- El estado vacío de despensa muestra un icono de paquete y los textos «La despensa está vacía» y «Cuando marques un producto como comprado en la lista, aparecerá aquí.».
+- Marcar un pendiente como comprado anima el check, el fondo y el tachado antes de moverlo a despensa; después muestra una confirmación «[producto] pasa a la despensa».
+- Al intentar añadir un pendiente duplicado se muestra «Ya está en tu lista».
+- La eliminación de pendientes y de entradas de despensa recupera el colapso animado de las tarjetas.
+- Las fechas de compra antiguas se muestran en formato breve («Comprado el 14 dic»); hoy y ayer conservan sus etiquetas relativas.
+- La pantalla «Añadir» mantiene la cabecera sin subtítulo, destaca «Añadir manualmente» y completa las descripciones de las opciones que aún están «Próximamente».
+- Los cambios son de presentación e interacción; no alteran el esquema ni la persistencia de datos.
