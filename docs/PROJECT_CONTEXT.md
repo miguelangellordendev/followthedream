@@ -6,7 +6,7 @@ Este documento es la referencia funcional y técnica de FollowTheDream. Toda PR 
 
 - Aplicación móvil desarrollada con Flutter y Dart.
 - MVP centrado en la lista de la compra y la gestión de una despensa doméstica.
-- Integración con Open Food Facts: búsqueda y consulta de productos, con incorporación local explícita a Compra o Despensa.
+- Integración con Open Food Facts: búsqueda y consulta de productos, con incorporación local a Compra o Despensa.
 - Repositorio: [miguelangellordendev/followthedream](https://github.com/miguelangellordendev/followthedream).
 - Rama principal: `main`.
 
@@ -43,7 +43,7 @@ Los colores compartidos se centralizan en `lib/core/theme/app_colors.dart` y el 
 ### Producto y entrada de despensa
 
 - `Productos` es el catálogo de productos identificables.
-- `DespensaItems` representa cada entrada concreta que el usuario añade a su despensa e incluye el origen de esa incorporación.
+- `DespensaItems` representa cada entrada concreta que el usuario añade a su despensa e incluye el origen de incorporación.
 - Cada `DespensaItem` referencia un `Producto` mediante `productoId`.
 - Varias entradas pueden apuntar al mismo producto.
 - Eliminar una entrada elimina solo el registro de `DespensaItems`, no la ficha de catálogo ni otras entradas.
@@ -59,7 +59,7 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 
 ### Lista de la compra
 
-- `ListaPendientes` es una tabla Drift con `id`, `nombre`, `nombreNormalizado`, `offBarcode` opcional, `origen` y `createdAt` tipado como `DateTime`. `nombreNormalizado` almacena el nombre recortado, con espacios compactados y en minúsculas. Los duplicados manuales se controlan por nombre normalizado y los productos OFF por código de barras, mediante índices únicos parciales separados.
+- `ListaPendientes` es una tabla Drift con `id`, `nombre`, `nombreNormalizado`, `offBarcode` opcional, `origen` y `createdAt` (`DateTime`). Los pendientes manuales se deduplican por nombre normalizado y los de OFF por código de barras.
 - `ListaRepositorio` define el contrato de dominio y `ListaDriftRepositorio` encapsula las consultas y escrituras Drift.
 - Los pendientes no crean una ficha de catálogo hasta que se marcan como comprados.
 - Los pendientes manuales no permiten duplicados por nombre normalizado. Los pendientes procedentes de OFF no permiten duplicados por código de barras; dos productos OFF distintos pueden compartir nombre sin confundirse.
@@ -69,14 +69,10 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 
 ### Esquema SQLite durante el desarrollo
 
-- La versión actual del esquema es `6`.
-- La estrategia destructiva de `onUpgrade` es temporal y exclusiva del desarrollo local; no es válida para una app distribuida.
-- `Productos`, `DespensaItems` y `ListaPendientes` están declaradas como tablas Drift.
-- Los índices únicos parciales se crean tanto en instalaciones nuevas como después de un reinicio de esquema.
-- No mantenemos migraciones históricas ni compatibilidad entre versiones durante esta fase del MVP: cuando cambia `schemaVersion`, `onUpgrade` elimina las tablas locales y las vuelve a crear con el esquema actual.
-- Esto implica perder los datos locales al actualizar una instalación cuyo esquema sea anterior. Es intencionado y aceptable mientras la aplicación está en desarrollo y no hay datos de usuarios que debamos conservar.
-- Antes de distribuir la aplicación a otras personas (incluida una beta externa o una release pública), hay que sustituir este reinicio destructivo por migraciones reales que preserven los datos. No se debe publicar una versión con este `onUpgrade`.
-- Las instalaciones nuevas crean las tres tablas mediante `createAll()`.
+- La versión actual es `6`.
+- Las tres tablas (`Productos`, `DespensaItems` y `ListaPendientes`) están declaradas en Drift; los índices únicos parciales se crean al instalar y al recrear el esquema.
+- Durante el desarrollo, `onUpgrade` elimina las tres tablas y las crea de nuevo. No se mantienen migraciones históricas y una actualización de esquema pierde los datos locales.
+- Esta estrategia solo es válida para desarrollo local. Antes de distribuir una beta externa o una release pública, hay que implementar y probar migraciones que preserven los datos.
 
 ### Datos de demostración
 
@@ -97,20 +93,20 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 - «Buscar en Open Food Facts» permite buscar por texto o introducir un código de barras, consultar resultados con imagen/nombre/marca y abrir el detalle del producto.
 - El detalle muestra los datos disponibles: marca, cantidad, Nutri-Score, kcal por 100 g, alérgenos e ingredientes. Los campos ausentes permanecen vacíos y se comunican los estados de carga, error, sin resultados y producto sin datos.
 - La atribución de Open Food Facts, la licencia de base de datos ODbL 1.0.0 y la licencia de imágenes CC BY-SA 3.0 se muestran en las pantallas de búsqueda y detalle.
-- Las consultas a OFF siguen siendo de solo lectura. Cuando el usuario decide añadir un producto desde su detalle, se guarda localmente en Compra o Despensa y se marca su origen como `open_food_facts`. No se incorpora cámara, escáner de producto ni lectura de tickets; el origen `ticket` queda preparado para una futura integración.
+- Desde el detalle de OFF se puede añadir un producto a Compra o directamente a Despensa. Se guarda localmente y se marca su origen como `open_food_facts`. No se incorpora cámara, escáner de producto ni lectura de tickets.
 - Compra, Despensa y Añadir permiten desplazamiento vertical cuando el contenido no cabe.
 - La interfaz usa tarjetas individuales, estados vacíos, animaciones y avisos de duplicado.
 - Los datos son locales a cada dispositivo. No hay cuentas ni sincronización.
 
 ## 6. Pruebas y validación
 
-La PR de la lista añadió pruebas para persistencia/deduplicación de pendientes y transición a despensa. La integración OFF añade pruebas unitarias con `http/testing.dart` y `MockClient`, sin red real, para parseo, campos opcionales nulos, error de red, búsqueda sin resultados y producto sin datos. La ejecución local de estas pruebas y de `flutter analyze` debe confirmarse antes de integrar.
+Hay pruebas para el cliente OFF con `MockClient` y para los repositorios de Compra y Despensa: deduplicación, conservación del barcode al marcar como comprado, reutilización de fichas y persistencia del origen, incluido `ticket`.
 
 Siguen pendientes pruebas específicas para:
 - Atomicidad de la transición de pendiente a despensa.
 - Carga de datos demo y condición de base vacía.
 
-No mantenemos pruebas de migraciones históricas: durante el desarrollo, una actualización de esquema reinicia la base de datos local intencionadamente.
+No hay pruebas de migraciones históricas: durante el desarrollo, cambiar el esquema reinicia la base local.
 
 Ejecutar desde la raíz del proyecto:
 
@@ -120,7 +116,7 @@ flutter test
 flutter analyze
 ```
 
-El primer comando regenera `lib/core/database/app_database.g.dart` tras modificar las tablas Drift. No se debe editar manualmente ese archivo generado. No afirmar que los comandos se han ejecutado si no se han ejecutado realmente.
+El primer comando regenera `lib/core/database/app_database.g.dart` tras modificar las tablas Drift. No se debe editar manualmente ese archivo generado.
 
 ## 7. Convenciones de trabajo
 
@@ -181,32 +177,10 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 
 ### 2026-12-15 — PR #9: añadir productos OFF a Compra y Despensa
 
-- Se incrementa el esquema de versión 3 a 4 (la versión 3 ya corresponde a la refactorización Drift de la PR #7).
-- La migración reconstruye `lista_pendientes` sin descartar registros, añade `offBarcode` nullable y reemplaza la unicidad global de nombre por índices únicos parciales: barcode para productos OFF y nombre normalizado para pendientes manuales.
-- Se añade un índice único parcial sobre `productos.offBarcode`; los valores nulos de productos manuales pueden repetirse. Si existen códigos duplicados no nulos, la creación del índice falla explícitamente y la migración se revierte, sin borrar datos.
-- `ListaPendiente` incorpora `offBarcode`. Los contratos de lista y despensa aceptan `ProductoOff`.
-- Añadir a Compra comprueba duplicados por barcode cuando está disponible y por nombre normalizado solo para pendientes manuales. Si OFF no devuelve nombre, se usa «Producto sin nombre (barcode)».
-- Añadir directamente a Despensa reutiliza la ficha por barcode o crea una nueva, y siempre crea una entrada de cantidad `1 ud`.
-- Al marcar como comprado un pendiente OFF, se conserva el barcode en la ficha de producto. Las operaciones de escritura se realizan en transacciones.
-- El detalle OFF incorpora «Añadir a la lista» y «Añadir a la despensa», con confirmación mediante snackbar. La lista y la despensa actualizan su estado Riverpod al completar la operación.
-- Se añaden pruebas de repositorio para deduplicación por barcode/nombre, conservación del barcode al marcar como comprado y reutilización de ficha con nuevas entradas de despensa.
-- Regenerar el código de Drift después de modificar las tablas: `dart run build_runner build --delete-conflicting-outputs`.
-- La migración conserva los pendientes existentes y los datos de productos/despensa. No se elimina información del usuario.
+- El detalle de OFF permite añadir el producto a la lista de la compra o directamente a la despensa.
+- En Compra se deduplica por barcode para productos OFF y por nombre normalizado para productos manuales. En Despensa se reutiliza la ficha de catálogo cuando corresponde, pero cada alta crea una entrada nueva.
+- `OrigenProducto` registra `manual`, `open_food_facts` o `ticket` en cada pendiente y entrada de despensa. El origen se conserva al pasar de Compra a Despensa.
+- La lista muestra primero los productos añadidos más recientemente.
+- El esquema final es la versión `6`. Durante el desarrollo, `onUpgrade` reinicia las tres tablas; antes de distribuir la app hay que sustituirlo por migraciones probadas que preserven los datos.
+- Se añaden pruebas para deduplicación, conservación del barcode, reutilización de fichas y persistencia del origen.
 
-
-### 2026-12-15 — Origen de incorporación de productos
-
-- Se añade el enum compartido `OrigenProducto` con los valores `manual`, `open_food_facts` y `ticket`.
-- El origen se guarda en cada `ListaPendiente` y cada `DespensaItem`, no en la ficha `Producto`, para conservar la procedencia de cada alta aunque se reutilice el mismo producto del catálogo.
-- La transición de Compra a Despensa conserva el origen original.
-- Las tarjetas de Compra y Despensa muestran una etiqueta compacta y compartida: «Manual», «Open Food Facts» o «Ticket».
-- Se incrementa el esquema de Drift de 4 a 5. La migración añade las columnas con valor predeterminado `manual`, sin modificar ni eliminar los registros existentes.
-- El origen `ticket` queda modelado y visible, pero la lectura/importación de tickets no forma parte de esta entrega.
-
-
-### Ajuste final de esquema en PR #9
-
-- La versión final del esquema de esta PR es `6`. Durante el desarrollo se abandonó la migración incremental y se adoptó un reinicio completo de las tablas `despensa_items`, `lista_pendientes` y `productos` cuando `schemaVersion` cambia.
-- Este comportamiento elimina todos los datos locales de instalaciones con un esquema anterior. Se acepta únicamente mientras la app se desarrolla y prueba en dispositivos propios.
-- **Bloqueo previo a distribución:** antes de entregar una beta a otras personas o publicar la app, hay que implementar y probar migraciones reales que conserven los datos. No distribuir ninguna versión que mantenga este `onUpgrade` destructivo.
-- La lista de la compra muestra primero los productos añadidos más recientemente. El repositorio persiste explícitamente `createdAt` y consulta en orden descendente.
