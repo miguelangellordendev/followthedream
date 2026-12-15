@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/database_provider.dart';
+import '../../../despensa/presentation/providers/despensa_providers.dart';
 import '../../data/local/lista_drift_repositorio.dart';
 import '../../domain/entities/lista_pendiente.dart';
 import '../../domain/repositories/lista_repositorio.dart';
-import '../../../despensa/presentation/providers/despensa_providers.dart';
 
 final listaRepositorioProvider = Provider<ListaRepositorio>(
   (ref) => ListaDriftRepositorio(ref.watch(appDatabaseProvider)),
