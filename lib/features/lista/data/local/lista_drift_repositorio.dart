@@ -32,10 +32,12 @@ class ListaDriftRepositorio implements ListaRepositorio {
     final limpio = nombre.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (limpio.isEmpty) return false;
 
+    final nombreNormalizado = limpio.toLowerCase();
+
     return _db.transaction(() async {
       final duplicado = await (_db.select(_db.listaPendientes)
             ..where((pendiente) =>
-                pendiente.nombre.lower().equals(limpio.toLowerCase())))
+                pendiente.nombreNormalizado.equals(nombreNormalizado)))
           .getSingleOrNull();
       if (duplicado != null) return false;
 
@@ -43,6 +45,7 @@ class ListaDriftRepositorio implements ListaRepositorio {
             ListaPendientesCompanion.insert(
               id: const Uuid().v4(),
               nombre: limpio,
+              nombreNormalizado: nombreNormalizado,
             ),
           );
       return true;
