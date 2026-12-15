@@ -33,6 +33,8 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
   final Uri _searchUri;
   final Uri _productsUri;
   DateTime? _siguienteBusqueda;
+  DateTime? _siguienteConsultaProducto;
+  final Map<String, ProductoOff> _cachePorCodigo = {};
 
   ProductoOffHttpRepositorio({
     required http.Client client,
@@ -75,11 +77,15 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
         );
       }
 
-      return hits
+      final productos = hits
           .whereType<Map<String, dynamic>>()
           .map(_mapearProducto)
           .whereType<ProductoOff>()
           .toList(growable: false);
+      for (final producto in productos) {
+        _cachePorCodigo[producto.barcode] = producto;
+      }
+      return productos;
     } on SocketException {
       throw const ProductoOffSinConexionException();
     } on http.ClientException {
@@ -92,6 +98,8 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
   @override
   Future<ProductoOff?> obtenerPorCodigoBarras(String barcode) async {
     final codigo = barcode.trim();
+    final almacenado = _cachePorCodigo[codigo];
+    if (almacenado != null) return almacenado;
     if (!_barcodePattern.hasMatch(codigo)) {
       throw const ProductoOffApiException(
         'El código de barras debe tener entre 8 y 14 dígitos.',
@@ -103,6 +111,7 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
       queryParameters: {'fields': _campos.join(',')},
     );
 
+    await _respetarIntervaloConsultaProducto();
     try {
       final response = await _client.get(uri, headers: _headers).timeout(timeout);
       _validarRespuesta(response);
@@ -121,6 +130,7 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
       if (!_tieneInformacion(resultado)) {
         throw const ProductoOffSinDatosException();
       }
+      _cachePorCodigo[codigo] = resultado;
       return resultado;
     } on SocketException {
       throw const ProductoOffSinConexionException();
@@ -144,6 +154,15 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
       if (espera > Duration.zero) await Future<void>.delayed(espera);
     }
     _siguienteBusqueda = DateTime.now().add(intervaloMinimoBusqueda);
+  }
+
+  Future<void> _respetarIntervaloConsultaProducto() async {
+    final siguiente = _siguienteConsultaProducto;
+    if (siguiente != null) {
+      final espera = siguiente.difference(DateTime.now());
+      if (espera > Duration.zero) await Future<void>.delayed(espera);
+    }
+    _siguienteConsultaProducto = DateTime.now().add(const Duration(seconds: 4));
   }
 
   void _validarRespuesta(http.Response response) {
