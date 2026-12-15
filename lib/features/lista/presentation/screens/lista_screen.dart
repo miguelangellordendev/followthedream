@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/lista_providers.dart';
@@ -29,13 +31,13 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.check_circle_outline, color: Color(0xFF9FD3B2)),
+              const Icon(Icons.check_circle_outline, color: AppColors.success),
               const SizedBox(width: 10),
               Expanded(child: Text(mensaje)),
             ],
           ),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF26352D),
+          backgroundColor: const AppColors.primaryDark,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           duration: const Duration(milliseconds: 2200),
@@ -118,7 +120,7 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                   onPressed: _anadir,
                   icon: const Icon(Icons.add),
                   style: IconButton.styleFrom(
-                    backgroundColor: const Color(0xFF176B4A),
+                    backgroundColor: const AppColors.primary,
                     foregroundColor: Colors.white,
                     minimumSize: const Size(54, 54),
                     shape: RoundedRectangleBorder(
@@ -138,7 +140,7 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                     'Pendientes',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF66766B),
+                          color: const AppColors.muted,
                         ),
                   ),
                   const Spacer(),
@@ -146,7 +148,7 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                     Text(
                       '${items.length}',
                       style: const TextStyle(
-                        color: Color(0xFF66806A),
+                        color: AppColors.mutedStrong,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -180,12 +182,12 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                                     padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
                                     decoration: BoxDecoration(
                                       color: completando
-                                          ? const Color(0xFFE8EFE7)
-                                          : const Color(0xFFFFFEFB),
+                                          ? const AppColors.successBackground
+                                          : const AppColors.surface,
                                       border: Border.all(
                                         color: completando
-                                            ? const Color(0xFFCFDCCF)
-                                            : const Color(0xFFE7E5DC),
+                                            ? const AppColors.borderSelected
+                                            : const AppColors.border,
                                       ),
                                       borderRadius: BorderRadius.circular(18),
                                     ),
@@ -208,13 +210,13 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                                                   shape: BoxShape.circle,
                                                   border: Border.all(
                                                     color: completando
-                                                        ? const Color(0xFF176B4A)
+                                                        ? const AppColors.primary
                                                         : const Color(0xFF8EA197),
                                                     width: 1.5,
                                                   ),
                                                   color: completando
-                                                      ? const Color(0xFF176B4A)
-                                                      : const Color(0xFFFFFEFB),
+                                                      ? const AppColors.primary
+                                                      : const AppColors.surface,
                                                 ),
                                                 child: Icon(
                                                   Icons.check,
@@ -235,8 +237,8 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                                               fontWeight: FontWeight.w500,
                                               fontSize: 15,
                                               color: completando
-                                                  ? const Color(0xFF7A8179)
-                                                  : const Color(0xFF26352D),
+                                                  ? const AppColors.textSecondary
+                                                  : const AppColors.primaryDark,
                                               decoration: completando
                                                   ? TextDecoration.lineThrough
                                                   : TextDecoration.none,
@@ -251,7 +253,7 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                                           icon: const Icon(
                                             Icons.delete_outline,
                                             size: 20,
-                                            color: Color(0xFF78847B),
+                                            color: AppColors.mutedLight,
                                           ),
                                           onPressed: () => _eliminar(item.id),
                                         ),
@@ -285,12 +287,12 @@ class _EstadoVacioCompra extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: const BoxDecoration(
-                color: Color(0xFFF0EDE4),
+                color: AppColors.beige,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.shopping_cart_outlined,
-                color: Color(0xFF176B4A),
+                color: AppColors.primary,
                 size: 25,
               ),
             ),
@@ -299,7 +301,7 @@ class _EstadoVacioCompra extends StatelessWidget {
               'Todo comprado',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF26352D),
+                    color: const AppColors.primaryDark,
                   ),
             ),
             const SizedBox(height: 6),
@@ -309,7 +311,7 @@ class _EstadoVacioCompra extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14,
                 height: 1.5,
-                color: Color(0xFF66766B),
+                color: AppColors.muted,
               ),
             ),
           ],
