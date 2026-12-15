@@ -12,6 +12,7 @@ abstract final class AppColors {
   static const muted = Color(0xFF66766B);
   static const mutedStrong = Color(0xFF66806A);
   static const mutedLight = Color(0xFF78847B);
+  static const checkboxBorder = Color(0xFF8EA197);
   static const success = Color(0xFF9FD3B2);
   static const successBackground = Color(0xFFE8EFE7);
   static const successText = Color(0xFF315B3B);
