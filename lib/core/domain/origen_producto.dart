@@ -1,6 +1,7 @@
 enum OrigenProducto {
   manual('manual', 'Manual'),
   openFoodFacts('open_food_facts', 'Open Food Facts'),
+  escaneado('escaneado', 'Escaneado'),
   ticket('ticket', 'Ticket');
 
   const OrigenProducto(this.valor, this.etiqueta);
