@@ -1,16 +1,16 @@
 # Contexto y decisiones del proyecto
 
-Este documento es la fuente de referencia rápida de `followthedream`. Su objetivo es conservar el conocimiento funcional y técnico del proyecto para retomar el desarrollo sin tener que reconstruir las decisiones leyendo todo el código o el historial de conversaciones.
-
-**Regla de mantenimiento:** toda PR que cambie arquitectura, modelo de datos, comportamiento funcional, dependencias importantes o una decisión existente debe actualizar este documento. Añadir una entrada al registro de cambios y modificar la sección correspondiente. Si una decisión se sustituye, marcar la anterior como reemplazada en lugar de borrarla.
+Este documento es la referencia funcional y técnica de FollowTheDream. Toda PR que cambie arquitectura, modelo de datos, comportamiento o decisiones relevantes debe actualizar la sección correspondiente y el registro de cambios.
 
 ## 1. Visión general
 
 - Aplicación móvil desarrollada con Flutter y Dart.
-- Funcionalidad en desarrollo: gestión de una despensa doméstica.
+- MVP centrado en la lista de la compra y la gestión de una despensa doméstica.
 - Integración futura prevista: Open Food Facts para consultar productos mediante código de barras.
 - Repositorio: [miguelangellordendev/followthedream](https://github.com/miguelangellordendev/followthedream).
 - Rama principal: `main`.
+
+La persistencia actual es local por dispositivo, mediante SQLite/Drift. La aplicación funciona sin conexión; todavía no hay cuentas, sincronización ni migración de datos entre dispositivos.
 
 ## 2. Stack y herramientas
 
@@ -18,95 +18,109 @@ Este documento es la fuente de referencia rápida de `followthedream`. Su objeti
 - Riverpod para estado y dependencias.
 - Drift sobre SQLite para persistencia local.
 - UUID para identificadores.
-- `flutter_test`, `drift_dev` y `build_runner` para pruebas y generación de código.
+- `drift_dev` y `build_runner` para generar el código de Drift.
+- `flutter_test` para pruebas automatizadas.
 
-Las versiones concretas se mantienen en `pubspec.yaml`; no duplicarlas aquí salvo que una versión sea una decisión relevante.
+Las versiones concretas se mantienen en `pubspec.yaml`.
 
 ## 3. Arquitectura
 
-Se organiza el código por funcionalidad y capas:
+El código se organiza por funcionalidad y capas:
 
-- `lib/core/`: infraestructura compartida, como base de datos.
+- `lib/core/`: infraestructura compartida, base de datos y tema.
 - `lib/features/<feature>/domain/`: entidades y contratos/repositorios.
-- `lib/features/<feature>/data/`: implementaciones y acceso a datos.
+- `lib/features/<feature>/data/`: implementaciones de repositorios y acceso a datos.
 - `lib/features/<feature>/presentation/`: pantallas, providers y widgets.
-- `lib/main.dart`: punto de entrada.
+- `lib/main.dart`: punto de entrada y configuración de la aplicación.
 
-La capa de presentación consume providers; los providers trabajan contra contratos de dominio; las implementaciones de datos encapsulan Drift. Evitar que las pantallas accedan directamente a la base de datos.
+La presentación consume providers. Los providers dependen de contratos de dominio y las implementaciones de datos encapsulan Drift. Las pantallas y providers no deben ejecutar SQL ni conocer detalles de persistencia.
 
-## 4. Modelo de datos y decisiones
+Los colores compartidos se centralizan en `lib/core/theme/app_colors.dart` y el tema Material en `lib/core/theme/app_theme.dart`. El verde principal acordado es `#2D5016`.
 
-### Producto y entrada de despensa son conceptos distintos
+## 4. Modelo de datos y persistencia
+
+### Producto y entrada de despensa
 
 - `Productos` es el catálogo de productos identificables.
 - `DespensaItems` representa cada entrada concreta que el usuario añade a su despensa.
 - Cada `DespensaItem` referencia un `Producto` mediante `productoId`.
-- Varias entradas de despensa pueden apuntar al mismo producto. Por ejemplo, añadir dos veces leche crea dos entradas independientes, no dos fichas de catálogo.
-- Eliminar una entrada elimina solo el registro de `DespensaItems`; no elimina el producto del catálogo ni otras entradas que lo referencien.
+- Varias entradas pueden apuntar al mismo producto.
+- Eliminar una entrada elimina solo el registro de `DespensaItems`, no la ficha de catálogo ni otras entradas.
 
 ### Identidad de producto
 
-Orden de identificación acordado:
+1. Si existe código de barras, se reutiliza el producto de catálogo con ese mismo `offBarcode`.
+2. Si no existe código, se buscan productos manuales (sin `offBarcode`) por nombre normalizado: se recortan los extremos, se reducen secuencias de espacios y se compara sin distinguir mayúsculas/minúsculas.
+3. Si no hay coincidencia, se crea una ficha nueva.
+4. Cada alta en despensa crea una nueva entrada con su propio ID.
 
-1. Si el producto tiene código de barras, el código (`offBarcode`) es su identificador funcional. Se reutiliza el producto de catálogo que tenga ese mismo código.
-2. Si no tiene código de barras, se busca entre productos manuales (sin `offBarcode`) por nombre normalizado: quitar espacios al principio/final, reducir secuencias de espacios a uno y comparar sin distinguir mayúsculas/minúsculas.
-3. Si no hay coincidencia, se crea una ficha nueva de producto.
-4. En todos los casos, añadir a despensa crea un nuevo `DespensaItem` con su propio ID.
+La normalización actual no elimina tildes ni distingue marcas, tamaños o variantes. Un producto con código de barras y otro manual con el mismo nombre no se fusionan automáticamente.
 
-La normalización actual no elimina tildes ni distingue marcas, tamaños o variantes. Por tanto, dos productos manuales con el mismo nombre normalizado se consideran el mismo producto. Si la app necesita distinguir variantes, habrá que ampliar explícitamente la identidad (por ejemplo, marca, formato o atributos) y documentar la decisión.
+### Lista de la compra
 
-Un producto con código de barras y uno manual con el mismo nombre no se fusionan automáticamente: el código de barras tiene su propio espacio de identidad.
+- `ListaPendientes` es una tabla Drift con `id`, `nombre` y `createdAt` tipado como `DateTime`.
+- `ListaRepositorio` define el contrato de dominio y `ListaDriftRepositorio` encapsula las consultas y escrituras Drift.
+- Los pendientes no crean una ficha de catálogo hasta que se marcan como comprados.
+- Los nombres se normalizan al añadir y no se permiten duplicados ignorando mayúsculas/minúsculas.
+- Al marcar un pendiente como comprado, la creación/reutilización del producto, la inserción en despensa y el borrado del pendiente se ejecutan dentro de una única transacción SQLite.
+- La fecha de compra se guarda en `DespensaItems.createdAt`; no se añade una columna separada.
 
-### Persistencia
+### Versionado y migraciones SQLite
 
-- La base local se define en `lib/core/database/app_database.dart`.
-- La versión actual del esquema es `2`.
-- La relación entre entrada y producto es una referencia de clave foránea.
-- La operación de alta resuelve/reutiliza el producto y crea la entrada dentro de una transacción.
+- La versión actual del esquema en esta rama es `3`.
+- `Productos`, `DespensaItems` y `ListaPendientes` están declaradas como tablas Drift; no se mantiene ninguna tabla funcional creada mediante SQL manual.
+- La versión 2 introdujo originalmente `lista_pendientes` como tabla auxiliar con `created_at` de tipo texto.
+- La migración a versión 3 elimina esa tabla auxiliar antigua y la crea de nuevo mediante Drift, con fecha `DateTime`. Se conservan las tablas y los datos de despensa.
+- Esta migración descarta los pendientes existentes de la tabla auxiliar v2. Es aceptable en la fase actual de desarrollo del MVP; no se implementa compatibilidad histórica ni conversión de esos datos de prueba.
+- Las instalaciones nuevas crean las tres tablas mediante `createAll()`.
 
-### Migraciones de base de datos
+### Datos de demostración
 
-Una migración solo es necesaria cuando cambia el esquema físico de SQLite (por ejemplo, añadir una columna, tabla, índice o cambiar una relación) y hay instalaciones que deben conservar los datos existentes. En ese caso se incrementa `schemaVersion` y se define la migración Drift correspondiente.
+- Solo se cargan en modo debug.
+- Se insertan si tanto despensa como pendientes están vacíos.
+- Incluyen productos con fechas variadas y varios pendientes para comprobar la presentación de fechas.
+- No se cargan en compilaciones release.
 
-Cambiar únicamente la lógica de consulta/alta, sin alterar tablas ni columnas, no requiere migración. La funcionalidad de reutilización de productos descrita en esta versión no cambia el esquema.
+## 5. Estado funcional y pantallas
 
-## 5. Estado funcional conocido
+- La aplicación abre inicialmente «Lista de la compra».
+- La navegación inferior tiene tres pestañas: «Compra», «Despensa» y «Añadir».
+- En «Compra» se añaden productos manualmente a «Pendientes» mediante el campo «¿Qué necesitas?».
+- Cada pendiente puede marcarse como comprado; desaparece de pendientes y aparece en despensa.
+- «Despensa» muestra las entradas compradas y su fecha: «Comprado hoy», «Comprado ayer» o fecha breve. Se añade el año si es distinto del actual.
+- Se pueden eliminar entradas de despensa y pendientes.
+- En «Añadir», la opción manual vuelve a la lista de la compra. Escanear código de barras, fotografiar producto y escanear ticket se muestran como «Próximamente».
+- Compra, Despensa y Añadir permiten desplazamiento vertical cuando el contenido no cabe.
+- La interfaz usa tarjetas individuales, estados vacíos, animaciones y avisos de duplicado.
+- Los datos son locales a cada dispositivo. No hay cuentas ni sincronización.
 
-- La despensa se persiste localmente y los datos sobreviven al cierre y reapertura de la aplicación en Android.
-- Se pueden añadir varias entradas con el mismo producto.
-- La implementación de eliminación conserva el producto de catálogo.
-- La reutilización de fichas de producto se realiza al añadir, según las reglas de identidad de la sección 4.
-- Las entradas duplicadas de catálogo que pudieran existir de pruebas o versiones anteriores no se fusionan automáticamente. Esta PR no realiza limpieza destructiva de datos existentes.
+## 6. Pruebas y validación
 
-## 6. Pruebas
+La PR de la lista añadió pruebas para persistencia/deduplicación de pendientes y transición a despensa. No se añaden ni modifican tests en esta refactorización, según el alcance acordado.
 
-Las pruebas automatizadas existentes deben cubrir como mínimo:
+Siguen pendientes pruebas específicas para:
+- Atomicidad de la transición de pendiente a despensa.
+- Migración de esquema de versión 2 a 3.
+- Carga de datos demo y condición de base vacía.
 
-- Reutilización de producto manual por nombre normalizado.
-- Reutilización de producto por código de barras.
-- Separación de códigos de barras distintos.
-- Eliminación de una entrada sin eliminar el producto ni otras entradas.
-- Persistencia de pendientes en SQLite y prevención de duplicados por nombre, ignorando mayúsculas/minúsculas.
-- Transición de un pendiente a una entrada de despensa al marcarlo como comprado.
-
-La PR #6 añade las dos últimas pruebas en `test/features/lista/presentation/lista_providers_test.dart`. La carga de datos demo y la migración de esquema todavía no tienen pruebas específicas.
-
-Ejecutar desde la raíz:
+Ejecutar desde la raíz del proyecto:
 
 ```bash
+dart run build_runner build --delete-conflicting-outputs
 flutter test
 flutter analyze
 ```
 
+El primer comando regenera `lib/core/database/app_database.g.dart` tras modificar las tablas Drift. No se debe editar manualmente ese archivo generado. No afirmar que los comandos se han ejecutado si no se han ejecutado realmente.
+
 ## 7. Convenciones de trabajo
 
-- Trabajar en ramas de funcionalidad; no desarrollar directamente sobre `main`.
+- Trabajar en ramas de funcionalidad/refactorización; no desarrollar directamente sobre `main`.
 - Mantener la separación domain/data/presentation.
-- Mantener las escrituras relacionadas en transacciones.
+- Mantener escrituras relacionadas en transacciones.
 - No borrar fichas de catálogo al eliminar entradas de despensa.
-- Añadir o adaptar pruebas cuando cambie el comportamiento de un repositorio.
+- Añadir o adaptar pruebas cuando cambie el comportamiento de un repositorio, salvo que el alcance de una tarea indique expresamente lo contrario.
 - Actualizar este documento en la misma PR que introduce una decisión o cambio relevante.
-- No afirmar que una comprobación se ha ejecutado si no se ha ejecutado realmente.
 
 ## 8. Registro de decisiones y cambios
 
@@ -116,37 +130,24 @@ flutter analyze
 - Se acuerda reutilizar fichas por código de barras cuando exista y, para productos manuales, por nombre normalizado.
 - Se mantiene la eliminación limitada a la entrada de despensa.
 - No se fusionan automáticamente registros duplicados preexistentes.
-- No se modifica el esquema SQLite; por tanto, se mantiene `schemaVersion = 1`.
-- Se añaden pruebas del comportamiento de reutilización y eliminación.
+- Esta funcionalidad no modificó el esquema de base de datos en aquella versión.
 
+### 2026-12-14 — PR #6: lista de la compra y transición a despensa
 
-## 9. Lista de la compra y despensa
+- Se incorpora la navegación «Compra», «Despensa» y «Añadir», con pendientes persistentes y transición automática a despensa.
+- La versión 2 introdujo la tabla auxiliar `lista_pendientes`; las instalaciones existentes conservaban los datos de despensa.
+- Se muestra la fecha de compra en las entradas de despensa.
+- Se incorporan estados vacíos, tarjetas, animaciones, avisos de duplicado y datos demo solo en debug.
+- La pestaña Despensa usa `Icons.kitchen_outlined` / `Icons.kitchen`.
+- No se ejecutaron `flutter test` ni `flutter analyze` desde el entorno remoto.
 
-- La aplicación abre inicialmente la pantalla «Lista de la compra».
-- La navegación inferior tiene tres pestañas: «Compra», «Despensa» y «Añadir».
-- En «Compra» se pueden añadir manualmente productos a «Pendientes» mediante el campo «¿Qué necesitas?».
-- Cada pendiente tiene una casilla para marcarlo como comprado; al hacerlo pasa automáticamente a la despensa.
-- «Despensa» muestra las entradas compradas y su fecha («Comprado hoy», «Comprado ayer» o fecha breve; se añade el año cuando la compra pertenece a otro año).
-- Desde la despensa se pueden eliminar entradas; desde pendientes se pueden eliminar productos.
-- En «Añadir», la opción manual vuelve a la lista de la compra. Escanear código de barras, fotografiar producto y escanear ticket se muestran como «Próximamente».
-- Los datos de lista y despensa se guardan localmente y están disponibles sin conexión. No hay cuentas ni sincronización entre dispositivos.
-- En modo debug se insertan datos de demostración únicamente si la despensa y la lista están vacías; las compilaciones de producción no los cargan.
+### 2026-12-15 — Refactorización de repositorio, Drift y tema
 
-### Persistencia de pendientes y fecha de compra
-
-- Los pendientes se guardan como texto en la tabla auxiliar SQLite `lista_pendientes` (`id`, `nombre`, `created_at`). No crean una ficha de catálogo hasta que se marcan como comprados.
-- Al marcar un pendiente como comprado, se crea una entrada en `DespensaItems` y se elimina de `lista_pendientes`.
-- Se reutiliza `DespensaItems.createdAt` como fecha de compra; no se añade una columna nueva para ella.
-- Se evita añadir dos pendientes con el mismo nombre, ignorando mayúsculas/minúsculas. Se permiten entradas repetidas en la despensa.
-- La tabla auxiliar se crea mediante SQL administrado por la estrategia de migración de Drift. El esquema versionado pasa a `2`; las instalaciones con versión `1` crean la tabla al actualizar. Los datos existentes de despensa se conservan.
-
-### 2026-12-14 — PR #6: lista de la compra, despensa y datos de desarrollo
-
-- Se incorpora la navegación «Compra», «Despensa» y «Añadir», con la lista de pendientes persistente y su transición automática a la despensa al marcar un producto como comprado.
-- Se amplía SQLite a schema version 2 para crear la tabla auxiliar `lista_pendientes`; las instalaciones existentes conservan sus datos.
-- La despensa muestra la fecha de compra. Usa «Comprado hoy» y «Comprado ayer» cuando corresponde; para otras fechas muestra día y mes, añadiendo el año si es distinto del actual.
-- Compra y Despensa usan tarjetas individuales, estados vacíos con sus textos e iconos, y cabeceras sin subtítulos. La pestaña Despensa usa `Icons.kitchen_outlined` / `Icons.kitchen`.
-- Marcar como comprado incluye animación de check y confirmación; los duplicados muestran un aviso. La eliminación de entradas recupera la animación de colapso.
-- «Añadir» ofrece alta manual y accesos informativos «Próximamente», con descripciones completas y espaciado uniforme.
-- En modo debug se insertan datos de demostración de distintas fechas (incluidos 2025 y el cambio 2025/2026) y varios pendientes, solo si ambas listas están vacías. En release no se cargan.
-- Los cambios visuales y los datos de demostración no requieren cambios adicionales al esquema de la PR; no se han ejecutado `flutter test` ni `flutter analyze` desde el entorno remoto.
+- Se añade `ListaRepositorio` en domain y `ListaDriftRepositorio` en data; el provider deja de acceder directamente a Drift.
+- `ListaPendientes` pasa a formar parte del esquema tipado de Drift. La fecha de creación pasa a ser `DateTime`.
+- Se incrementa `schemaVersion` a 3. La migración elimina y recrea únicamente la tabla auxiliar de pendientes; conserva los datos de despensa y descarta los pendientes de prueba de v2.
+- La transición de pendiente a despensa se ejecuta en una única transacción.
+- La inserción de pendientes comprueba duplicados dentro de una transacción y la tabla aplica unicidad sin distinguir mayúsculas/minúsculas.
+- Se centralizan colores y tema en `lib/core/theme`, recuperando `#2D5016` como verde principal.
+- No se implementan tests nuevos en esta PR.
+- El código generado de Drift debe regenerarse con `dart run build_runner build --delete-conflicting-outputs` antes de compilar.
