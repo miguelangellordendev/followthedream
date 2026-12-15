@@ -91,6 +91,26 @@ void main() {
       expect(producto.ingredientes, isNull);
     });
 
+    test('distingue un producto registrado que todavía no tiene datos', () async {
+      final client = MockClient((_) async {
+        return http.Response(
+          jsonEncode({
+            'status': 'success',
+            'product': {'code': '3017620422003'},
+          }),
+          200,
+        );
+      });
+      final repositorio = ProductoOffHttpRepositorio(
+        client: client,
+        productsUri: Uri.parse('https://products.example/api/v3.6/product'),
+      );
+
+      await expectLater(
+        repositorio.obtenerPorCodigoBarras('3017620422003'),
+        throwsA(isA<ProductoOffSinDatosException>()),
+      );
+    });
     test('traduce errores de red a un error de conexión', () async {
       final client = MockClient((_) async {
         throw const SocketException('Sin conexión');
