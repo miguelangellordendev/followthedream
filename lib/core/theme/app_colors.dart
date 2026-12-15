@@ -6,7 +6,6 @@ abstract final class AppColors {
   static const background = Color(0xFFF5F1E8);
   static const navigationBackground = Color(0xFFF9F6EF);
   static const surface = Color(0xFFFFFEFB);
-  static const surfaceInput = Color(0xFFFFFEFB);
   static const border = Color(0xFFE7E5DC);
   static const borderSelected = Color(0xFFCFDCCF);
   static const muted = Color(0xFF66766B);
