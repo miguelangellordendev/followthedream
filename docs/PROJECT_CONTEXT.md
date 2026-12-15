@@ -6,7 +6,7 @@ Este documento es la referencia funcional y técnica de FollowTheDream. Toda PR 
 
 - Aplicación móvil desarrollada con Flutter y Dart.
 - MVP centrado en la lista de la compra y la gestión de una despensa doméstica.
-- Integración futura prevista: Open Food Facts para consultar productos mediante código de barras.
+- Integración de consulta con Open Food Facts: búsqueda de productos por texto y consulta por código de barras. No se guardan sus resultados en la base local.
 - Repositorio: [miguelangellordendev/followthedream](https://github.com/miguelangellordendev/followthedream).
 - Rama principal: `main`.
 
@@ -18,6 +18,7 @@ La persistencia actual es local por dispositivo, mediante SQLite/Drift. La aplic
 - Riverpod para estado y dependencias.
 - Drift sobre SQLite para persistencia local.
 - UUID para identificadores.
+- `http` para las consultas HTTP de Open Food Facts.
 - `drift_dev` y `build_runner` para generar el código de Drift.
 - `flutter_test` para pruebas automatizadas.
 
@@ -33,7 +34,7 @@ El código se organiza por funcionalidad y capas:
 - `lib/features/<feature>/presentation/`: pantallas, providers y widgets.
 - `lib/main.dart`: punto de entrada y configuración de la aplicación.
 
-La presentación consume providers. Los providers dependen de contratos de dominio y las implementaciones de datos encapsulan Drift. Las pantallas y providers no deben ejecutar SQL ni conocer detalles de persistencia.
+La presentación consume providers. Los providers dependen de contratos de dominio y las implementaciones de datos encapsulan Drift o las integraciones HTTP externas. Las pantallas y providers no deben ejecutar SQL ni realizar peticiones HTTP directamente.
 
 Los colores compartidos se centralizan en `lib/core/theme/app_colors.dart` y el tema Material en `lib/core/theme/app_theme.dart`. El verde principal acordado es `#2D5016`.
 
@@ -89,14 +90,18 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 - Cada pendiente puede marcarse como comprado; desaparece de pendientes y aparece en despensa.
 - «Despensa» muestra las entradas compradas y su fecha: «Comprado hoy», «Comprado ayer» o fecha breve. Se añade el año si es distinto del actual.
 - Se pueden eliminar entradas de despensa y pendientes.
-- En «Añadir», la opción manual vuelve a la lista de la compra. Escanear código de barras, fotografiar producto y escanear ticket se muestran como «Próximamente».
+- En «Añadir», la opción manual vuelve a la lista de la compra.
+- «Buscar en Open Food Facts» permite buscar por texto o introducir un código de barras, consultar resultados con imagen/nombre/marca y abrir el detalle del producto.
+- El detalle muestra los datos disponibles: marca, cantidad, Nutri-Score, kcal por 100 g, alérgenos e ingredientes. Los campos ausentes permanecen vacíos y se comunican los estados de carga, error, sin resultados y producto sin datos.
+- La atribución de Open Food Facts y la licencia ODbL 1.0.0 se muestran en las pantallas de búsqueda y detalle.
+- Las consultas son de solo lectura y no se guardan en Drift. No se modifica el esquema ni se incorpora cámara o escáner; fotografiar producto, escanear código desde cámara y escanear ticket siguen fuera de alcance.
 - Compra, Despensa y Añadir permiten desplazamiento vertical cuando el contenido no cabe.
 - La interfaz usa tarjetas individuales, estados vacíos, animaciones y avisos de duplicado.
 - Los datos son locales a cada dispositivo. No hay cuentas ni sincronización.
 
 ## 6. Pruebas y validación
 
-La PR de la lista añadió pruebas para persistencia/deduplicación de pendientes y transición a despensa. No se añaden ni modifican tests en esta refactorización, según el alcance acordado.
+La PR de la lista añadió pruebas para persistencia/deduplicación de pendientes y transición a despensa. La integración OFF añade pruebas unitarias con `http/testing.dart` y `MockClient`, sin red real, para parseo, campos opcionales nulos, error de red y búsqueda sin resultados. La ejecución local de estas pruebas y de `flutter analyze` debe confirmarse antes de integrar.
 
 Siguen pendientes pruebas específicas para:
 - Atomicidad de la transición de pendiente a despensa.
@@ -140,6 +145,18 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 - Se incorporan estados vacíos, tarjetas, animaciones, avisos de duplicado y datos demo solo en debug.
 - La pestaña Despensa usa `Icons.kitchen_outlined` / `Icons.kitchen`.
 - No se ejecutaron `flutter test` ni `flutter analyze` desde el entorno remoto.
+
+### 2026-12-15 — Integración inicial Open Food Facts (rama feature/open-food-facts)
+
+- Se incorpora `ProductoOff` y el contrato `ProductoOffRepositorio` en domain, junto con errores tipados para conexión, timeout, ausencia de resultados, producto sin datos y errores de API.
+- `ProductoOffHttpRepositorio` implementa las consultas con `http`, inyecta el cliente para pruebas y limita la respuesta mediante `fields`.
+- Para búsqueda de texto se usa Search-a-licious (`POST https://search.openfoodfacts.org/search`), ya que la documentación oficial indica que la búsqueda libre no está disponible en la API v2/v3 clásica y que el endpoint de texto antiguo es legacy.
+- Para consultar por código de barras se usa la API de productos v3.6 (`GET https://world.openfoodfacts.org/api/v3.6/product/{barcode}`).
+- Se configura un User-Agent identificativo. El correo está aislado en la constante `userAgent` y debe sustituirse por el correo real de contacto antes de publicar la app.
+- La búsqueda requiere al menos 3 caracteres, aplica debounce en presentación y un intervalo mínimo de 6 segundos entre búsquedas; las consultas de producto se espacian 4 segundos y se cachean en memoria durante la sesión. No se implementan descargas masivas ni reintentos automáticos.
+- La pestaña Añadir incorpora «Buscar en Open Food Facts» y pantallas de resultados/detalle. La atribución OFF y ODbL 1.0.0 es visible.
+- Se añaden tests con `MockClient` para parseo, campos opcionales nulos, fallo de red y búsqueda vacía; no realizan llamadas reales a OFF. La ejecución de tests y analyzer queda pendiente de validación local.
+- No se guardan productos consultados en SQLite, no se modifica el esquema y no se añade cámara ni escáner.
 
 ### 2026-12-15 — PR #7: refactorización de repositorio, Drift y tema
 
