@@ -1,5 +1,7 @@
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/domain/origen_producto.dart';
+
 import '../../../producto/domain/entities/producto.dart';
 import '../../../producto/domain/entities/producto_off.dart';
 import '../../domain/entities/despensa_item.dart';
@@ -39,6 +41,7 @@ class DespensaMemoriaRepositorio implements DespensaRepositorio {
       DespensaItem(
         id: const Uuid().v4(),
         producto: producto,
+        origen: OrigenProducto.openFoodFacts,
       ),
     );
   }
