@@ -19,7 +19,7 @@ class ListaDriftRepositorio implements ListaRepositorio {
   @override
   Future<List<ListaPendiente>> obtenerTodos() async {
     final query = _db.select(_db.listaPendientes)
-      ..orderBy([(pendiente) => OrderingTerm.asc(pendiente.createdAt)]);
+      ..orderBy([(pendiente) => OrderingTerm.desc(pendiente.createdAt)]);
     final rows = await query.get();
     return rows
         .map((row) => ListaPendiente(
@@ -79,6 +79,7 @@ class ListaDriftRepositorio implements ListaRepositorio {
               id: const Uuid().v4(),
               nombre: nombre,
               nombreNormalizado: nombreNormalizado,
+              createdAt: Value(DateTime.now()),
               offBarcode: Value(barcode == null || barcode.isEmpty
                   ? null
                   : barcode),
