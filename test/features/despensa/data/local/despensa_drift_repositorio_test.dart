@@ -115,4 +115,18 @@ void main() {
     expect(items.single.id, 'item-2');
     expect(productos, hasLength(1));
   });
+  test('persiste el origen de ticket en cada entrada', () async {
+    await repositorio.anadir(
+      DespensaItem(
+        id: 'item-ticket',
+        producto: Producto(id: 'producto-ticket', nombre: 'Arroz'),
+        origen: OrigenProducto.ticket,
+      ),
+    );
+
+    final items = await repositorio.obtenerTodos();
+
+    expect(items.single.origen, OrigenProducto.ticket);
+  });
+
 }
