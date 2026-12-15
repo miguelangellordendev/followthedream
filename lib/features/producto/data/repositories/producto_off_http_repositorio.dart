@@ -34,6 +34,8 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
   final Uri _productsUri;
   DateTime? _siguienteBusqueda;
   DateTime? _siguienteConsultaProducto;
+  Future<void> _colaBusqueda = Future<void>.value();
+  Future<void> _colaConsultaProducto = Future<void>.value();
   final Map<String, ProductoOff> _cachePorCodigo = {};
 
   ProductoOffHttpRepositorio({
@@ -147,22 +149,42 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
         'Content-Type': 'application/json',
       };
 
-  Future<void> _respetarIntervaloBusqueda() async {
-    final siguiente = _siguienteBusqueda;
-    if (siguiente != null) {
-      final espera = siguiente.difference(DateTime.now());
-      if (espera > Duration.zero) await Future<void>.delayed(espera);
-    }
-    _siguienteBusqueda = DateTime.now().add(intervaloMinimoBusqueda);
+  Future<void> _respetarIntervaloBusqueda() {
+    final anterior = _colaBusqueda;
+    final completado = Completer<void>();
+    _colaBusqueda = completado.future;
+    return () async {
+      await anterior;
+      try {
+        final siguiente = _siguienteBusqueda;
+        if (siguiente != null) {
+          final espera = siguiente.difference(DateTime.now());
+          if (espera > Duration.zero) await Future<void>.delayed(espera);
+        }
+        _siguienteBusqueda = DateTime.now().add(intervaloMinimoBusqueda);
+      } finally {
+        completado.complete();
+      }
+    }();
   }
 
-  Future<void> _respetarIntervaloConsultaProducto() async {
-    final siguiente = _siguienteConsultaProducto;
-    if (siguiente != null) {
-      final espera = siguiente.difference(DateTime.now());
-      if (espera > Duration.zero) await Future<void>.delayed(espera);
-    }
-    _siguienteConsultaProducto = DateTime.now().add(const Duration(seconds: 4));
+  Future<void> _respetarIntervaloConsultaProducto() {
+    final anterior = _colaConsultaProducto;
+    final completado = Completer<void>();
+    _colaConsultaProducto = completado.future;
+    return () async {
+      await anterior;
+      try {
+        final siguiente = _siguienteConsultaProducto;
+        if (siguiente != null) {
+          final espera = siguiente.difference(DateTime.now());
+          if (espera > Duration.zero) await Future<void>.delayed(espera);
+        }
+        _siguienteConsultaProducto = DateTime.now().add(const Duration(seconds: 4));
+      } finally {
+        completado.complete();
+      }
+    }();
   }
 
   void _validarRespuesta(http.Response response) {
