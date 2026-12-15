@@ -19,6 +19,7 @@ La persistencia actual es local por dispositivo, mediante SQLite/Drift. La aplic
 - Drift sobre SQLite para persistencia local.
 - UUID para identificadores.
 - `http` para las consultas HTTP de Open Food Facts.
+- `mobile_scanner` para leer códigos de barras con la cámara en Android e iOS.
 - `drift_dev` y `build_runner` para generar el código de Drift.
 - `flutter_test` para pruebas automatizadas.
 
@@ -42,7 +43,7 @@ Los colores compartidos se centralizan en `lib/core/theme/app_colors.dart` y el 
 
 ### Producto y entrada de despensa
 
-- `Productos` es el catálogo de productos identificables.
+- `Productos` es el catálogo de productos identificables y guarda nombre y código de barras opcional.
 - `DespensaItems` representa cada entrada concreta que el usuario añade a su despensa e incluye el origen de incorporación.
 - Cada `DespensaItem` referencia un `Producto` mediante `productoId`.
 - Varias entradas pueden apuntar al mismo producto.
@@ -65,7 +66,7 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 - Los pendientes manuales no permiten duplicados por nombre normalizado. Los pendientes procedentes de OFF no permiten duplicados por código de barras; dos productos OFF distintos pueden compartir nombre sin confundirse.
 - Al marcar un pendiente como comprado, la creación/reutilización del producto, la inserción en despensa y el borrado del pendiente se ejecutan dentro de una única transacción SQLite. Si el pendiente procede de OFF, conserva su `offBarcode` al pasar a despensa.
 - La fecha de compra se guarda en `DespensaItems.createdAt`; no se añade una columna separada.
-- `origen` registra la vía de incorporación en cada pendiente o entrada de despensa, sin asociarla a la ficha compartida de catálogo. Los valores actuales son `manual`, `open_food_facts` y `ticket`.
+- `origen` registra la vía de incorporación en cada pendiente o entrada de despensa, sin asociarla a la ficha compartida de catálogo. Los valores actuales son `manual`, `open_food_facts`, `escaneado` y `ticket`.
 
 ### Esquema SQLite durante el desarrollo
 
@@ -93,14 +94,18 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 - «Buscar en Open Food Facts» permite buscar por texto o introducir un código de barras, consultar resultados con imagen/nombre/marca y abrir el detalle del producto.
 - El detalle muestra los datos disponibles: marca, cantidad, Nutri-Score, kcal por 100 g, alérgenos e ingredientes. Los campos ausentes permanecen vacíos y se comunican los estados de carga, error, sin resultados y producto sin datos.
 - La atribución de Open Food Facts, la licencia de base de datos ODbL 1.0.0 y la licencia de imágenes CC BY-SA 3.0 se muestran en las pantallas de búsqueda y detalle.
-- Desde el detalle de OFF se puede añadir un producto a Compra o directamente a Despensa. Se guarda localmente y se marca su origen como `open_food_facts`. No se incorpora cámara, escáner de producto ni lectura de tickets.
+- Desde el detalle de OFF se puede añadir un producto a Compra o directamente a Despensa. Se guarda localmente y se marca su origen como `open_food_facts`.
+- «Escanear código de barras» abre la cámara y valida códigos numéricos de 8 a 14 dígitos, cubriendo formatos de producto EAN/UPC habituales.
+- Tras escanear, se busca primero en el catálogo local y en los pendientes. Si no existe localmente, se consulta Open Food Facts.
+- Si OFF no tiene el producto o no dispone de datos, se permite introducir el nombre manualmente. El código escaneado se guarda junto al nombre y se reutiliza en futuras búsquedas locales.
+- Los productos completados manualmente tras escanear mantienen origen `escaneado`. Las fichas locales guardan por ahora únicamente nombre y código de barras; no se persisten localmente los datos nutricionales de OFF.
 - Compra, Despensa y Añadir permiten desplazamiento vertical cuando el contenido no cabe.
 - La interfaz usa tarjetas individuales, estados vacíos, animaciones y avisos de duplicado.
 - Los datos son locales a cada dispositivo. No hay cuentas ni sincronización.
 
 ## 6. Pruebas y validación
 
-Hay pruebas para el cliente OFF con `MockClient` y para los repositorios de Compra y Despensa: deduplicación, conservación del barcode al marcar como comprado, reutilización de fichas y persistencia del origen, incluido `ticket`.
+Hay pruebas para el cliente OFF con `MockClient`, para la búsqueda local por código de barras y para los repositorios de Compra y Despensa: deduplicación, conservación del barcode al marcar como comprado, reutilización de fichas y persistencia del origen, incluido `ticket`.
 
 Siguen pendientes pruebas específicas para:
 - Atomicidad de la transición de pendiente a despensa.
@@ -111,12 +116,13 @@ No hay pruebas de migraciones históricas: durante el desarrollo, cambiar el esq
 Ejecutar desde la raíz del proyecto:
 
 ```bash
+flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 flutter test
 flutter analyze
 ```
 
-El primer comando regenera `lib/core/database/app_database.g.dart` tras modificar las tablas Drift. No se debe editar manualmente ese archivo generado.
+El primer comando resuelve dependencias y actualiza `pubspec.lock`. El segundo regenera `lib/core/database/app_database.g.dart` tras modificar las tablas Drift. No se debe editar manualmente ese archivo generado.
 
 ## 7. Convenciones de trabajo
 
@@ -184,3 +190,12 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 - El esquema final es la versión `6`. Durante el desarrollo, `onUpgrade` reinicia las tres tablas; antes de distribuir la app hay que sustituirlo por migraciones probadas que preserven los datos.
 - Se añaden pruebas para deduplicación, conservación del barcode, reutilización de fichas y persistencia del origen.
 
+
+
+### 2026-12-15 — PR #10: escáner de códigos de barras
+
+- Se integra `mobile_scanner` para leer códigos de barras desde la cámara en Android e iOS.
+- El flujo consulta primero el catálogo y los pendientes locales; si no encuentra el código, consulta Open Food Facts.
+- Si OFF no devuelve producto o no tiene datos, se puede crear una ficha con nombre y código de barras y añadirla a Compra o Despensa.
+- Los productos creados desde el escáner se identifican con el origen `escaneado`; el código queda guardado para reconocer el producto en futuros escaneos.
+- No se modifica el esquema SQLite: se reutilizan el nombre, `offBarcode` y los campos de origen existentes.
