@@ -70,11 +70,12 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 ### Esquema SQLite durante el desarrollo
 
 - La versión actual del esquema es `6`.
+- La estrategia destructiva de `onUpgrade` es temporal y exclusiva del desarrollo local; no es válida para una app distribuida.
 - `Productos`, `DespensaItems` y `ListaPendientes` están declaradas como tablas Drift.
 - Los índices únicos parciales se crean tanto en instalaciones nuevas como después de un reinicio de esquema.
 - No mantenemos migraciones históricas ni compatibilidad entre versiones durante esta fase del MVP: cuando cambia `schemaVersion`, `onUpgrade` elimina las tablas locales y las vuelve a crear con el esquema actual.
 - Esto implica perder los datos locales al actualizar una instalación cuyo esquema sea anterior. Es intencionado y aceptable mientras la aplicación está en desarrollo y no hay datos de usuarios que debamos conservar.
-- Cuando el producto necesite conservar datos reales entre versiones, diseñaremos migraciones específicas para ese momento, no antes.
+- Antes de distribuir la aplicación a otras personas (incluida una beta externa o una release pública), hay que sustituir este reinicio destructivo por migraciones reales que preserven los datos. No se debe publicar una versión con este `onUpgrade`.
 - Las instalaciones nuevas crean las tres tablas mediante `createAll()`.
 
 ### Datos de demostración
@@ -201,3 +202,11 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 - Las tarjetas de Compra y Despensa muestran una etiqueta compacta y compartida: «Manual», «Open Food Facts» o «Ticket».
 - Se incrementa el esquema de Drift de 4 a 5. La migración añade las columnas con valor predeterminado `manual`, sin modificar ni eliminar los registros existentes.
 - El origen `ticket` queda modelado y visible, pero la lectura/importación de tickets no forma parte de esta entrega.
+
+
+### Ajuste final de esquema en PR #9
+
+- La versión final del esquema de esta PR es `6`. Durante el desarrollo se abandonó la migración incremental y se adoptó un reinicio completo de las tablas `despensa_items`, `lista_pendientes` y `productos` cuando `schemaVersion` cambia.
+- Este comportamiento elimina todos los datos locales de instalaciones con un esquema anterior. Se acepta únicamente mientras la app se desarrolla y prueba en dispositivos propios.
+- **Bloqueo previo a distribución:** antes de entregar una beta a otras personas o publicar la app, hay que implementar y probar migraciones reales que conserven los datos. No distribuir ninguna versión que mantenga este `onUpgrade` destructivo.
+- La lista de la compra muestra primero los productos añadidos más recientemente. El repositorio persiste explícitamente `createdAt` y consulta en orden descendente.
