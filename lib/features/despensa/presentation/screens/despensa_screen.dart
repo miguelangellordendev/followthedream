@@ -101,6 +101,7 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
                           final nombre = item.producto.nombre;
                           final eliminando = _eliminando.contains(item.id);
                           return AnimatedSize(
+                            key: ValueKey(item.id),
                             duration: const Duration(milliseconds: 300),
                             curve: Curves.ease,
                             alignment: Alignment.topCenter,
