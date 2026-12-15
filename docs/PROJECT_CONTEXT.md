@@ -58,7 +58,7 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 
 ### Lista de la compra
 
-- `ListaPendientes` es una tabla Drift con `id`, `nombre` y `createdAt` tipado como `DateTime`.
+- `ListaPendientes` es una tabla Drift con `id`, `nombre`, `nombreNormalizado` y `createdAt` tipado como `DateTime`. `nombreNormalizado` almacena el nombre recortado, con espacios compactados y en minúsculas, y tiene una restricción única para evitar duplicados sin descargar todos los nombres.
 - `ListaRepositorio` define el contrato de dominio y `ListaDriftRepositorio` encapsula las consultas y escrituras Drift.
 - Los pendientes no crean una ficha de catálogo hasta que se marcan como comprados.
 - Los nombres se normalizan al añadir y no se permiten duplicados ignorando mayúsculas/minúsculas.
@@ -147,7 +147,7 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 - `ListaPendientes` pasa a formar parte del esquema tipado de Drift. La fecha de creación pasa a ser `DateTime`.
 - Se incrementa `schemaVersion` a 3. La migración elimina y recrea únicamente la tabla auxiliar de pendientes; conserva los datos de despensa y descarta los pendientes de prueba de v2.
 - La transición de pendiente a despensa se ejecuta en una única transacción.
-- La inserción de pendientes comprueba duplicados dentro de una transacción y la tabla aplica unicidad sin distinguir mayúsculas/minúsculas.
+- La inserción de pendientes comprueba la clave normalizada dentro de una transacción y la tabla aplica una restricción única sobre esa clave.
 - Se centralizan colores y tema en `lib/core/theme`, recuperando `#2D5016` como verde principal.
 - No se implementan tests nuevos en esta PR.
 - El código generado de Drift debe regenerarse con `dart run build_runner build --delete-conflicting-outputs` antes de compilar.
