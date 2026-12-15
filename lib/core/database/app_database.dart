@@ -29,7 +29,7 @@ class DespensaItems extends Table {
 
 class ListaPendientes extends Table {
   TextColumn get id => text()();
-  TextColumn get nombre => text()();
+  TextColumn get nombre => text().customConstraint('COLLATE NOCASE UNIQUE')();
   DateTimeColumn get createdAt =>
       dateTime().withDefault(currentDateAndTime)();
 
