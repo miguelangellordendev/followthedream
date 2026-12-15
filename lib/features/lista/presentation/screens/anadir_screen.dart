@@ -8,7 +8,7 @@ class AnadirScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
