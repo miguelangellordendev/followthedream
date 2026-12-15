@@ -39,16 +39,19 @@ class AnadirScreen extends StatelessWidget {
               },
             ),
             const SizedBox(height: 10),
+            const SizedBox(height: 10),
             const _OpcionAnadir(
               icon: Icons.qr_code_scanner,
               titulo: 'Escanear código de barras',
               descripcion: 'Lee el código del envase y añádelo al momento.',
             ),
+            const SizedBox(height: 10),
             const _OpcionAnadir(
               icon: Icons.camera_alt_outlined,
               titulo: 'Fotografiar producto',
               descripcion: 'Haz una foto del producto que tienes delante.',
             ),
+            const SizedBox(height: 10),
             const _OpcionAnadir(
               icon: Icons.receipt_long_outlined,
               titulo: 'Escanear ticket de compra',
@@ -159,7 +162,6 @@ class _OpcionAnadir extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Container(
-          margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
           decoration: BoxDecoration(
             border: Border.all(color: AppColors.border),
