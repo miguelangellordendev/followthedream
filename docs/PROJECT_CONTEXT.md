@@ -93,7 +93,7 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 - En «Añadir», la opción manual vuelve a la lista de la compra.
 - «Buscar en Open Food Facts» permite buscar por texto o introducir un código de barras, consultar resultados con imagen/nombre/marca y abrir el detalle del producto.
 - El detalle muestra los datos disponibles: marca, cantidad, Nutri-Score, kcal por 100 g, alérgenos e ingredientes. Los campos ausentes permanecen vacíos y se comunican los estados de carga, error, sin resultados y producto sin datos.
-- La atribución de Open Food Facts y la licencia ODbL 1.0.0 se muestran en las pantallas de búsqueda y detalle.
+- La atribución de Open Food Facts, la licencia de base de datos ODbL 1.0.0 y la licencia de imágenes CC BY-SA 3.0 se muestran en las pantallas de búsqueda y detalle.
 - Las consultas son de solo lectura y no se guardan en Drift. No se modifica el esquema ni se incorpora cámara o escáner; fotografiar producto, escanear código desde cámara y escanear ticket siguen fuera de alcance.
 - Compra, Despensa y Añadir permiten desplazamiento vertical cuando el contenido no cabe.
 - La interfaz usa tarjetas individuales, estados vacíos, animaciones y avisos de duplicado.
