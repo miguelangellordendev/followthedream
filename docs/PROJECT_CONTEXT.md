@@ -78,7 +78,7 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 ### Datos de demostración
 
 - Solo se cargan en modo debug.
-- Se insertan si tanto despensa como pendientes están vacíos.
+- Se insertan únicamente si el catálogo de productos, la despensa y los pendientes están vacíos. El catálogo también se comprueba porque las fichas de producto se conservan al eliminar entradas de despensa; así se evita volver a insertar IDs demo ya existentes.
 - Incluyen productos con fechas variadas y varios pendientes para comprobar la presentación de fechas.
 - No se cargan en compilaciones release.
 
