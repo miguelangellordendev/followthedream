@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:followthedream/core/database/app_database.dart';
+import 'package:followthedream/core/domain/origen_producto.dart';
 import 'package:followthedream/features/despensa/data/local/despensa_drift_repositorio.dart';
 import 'package:followthedream/features/lista/data/local/lista_drift_repositorio.dart';
 import 'package:followthedream/features/producto/domain/entities/producto_off.dart';
@@ -47,6 +48,18 @@ void main() {
     );
     expect(await lista.anadir('Pan'), isTrue);
     expect(await lista.anadir('  PAN  '), isFalse);
+
+    final pendientes = await lista.obtenerTodos();
+    expect(
+      pendientes.where((item) => item.offBarcode != null).every(
+            (item) => item.origen == OrigenProducto.openFoodFacts,
+          ),
+      isTrue,
+    );
+    expect(
+      pendientes.where((item) => item.offBarcode == null).single.origen,
+      OrigenProducto.manual,
+    );
   });
 
   test('conserva el barcode al pasar un pendiente OFF a despensa', () async {
@@ -59,6 +72,7 @@ void main() {
     expect(items, hasLength(1));
     expect(items.single.producto.offBarcode, leche.barcode);
     expect(items.single.producto.nombre, leche.nombre);
+    expect(items.single.origen, OrigenProducto.openFoodFacts);
   });
 
   test('añadir OFF directamente crea entradas nuevas y reutiliza la ficha', () async {
@@ -70,6 +84,10 @@ void main() {
     expect(items[0].producto.id, items[1].producto.id);
     expect(items.every((item) => item.cantidad == 1), isTrue);
     expect(items.every((item) => item.unidad == 'ud'), isTrue);
+    expect(
+      items.every((item) => item.origen == OrigenProducto.openFoodFacts),
+      isTrue,
+    );
     expect(items.every((item) => item.producto.offBarcode == leche.barcode), isTrue);
   });
 }
