@@ -141,7 +141,7 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 - La pestaña Despensa usa `Icons.kitchen_outlined` / `Icons.kitchen`.
 - No se ejecutaron `flutter test` ni `flutter analyze` desde el entorno remoto.
 
-### 2026-12-15 — Refactorización de repositorio, Drift y tema
+### 2026-12-15 — PR #7: refactorización de repositorio, Drift y tema
 
 - Se añade `ListaRepositorio` en domain y `ListaDriftRepositorio` en data; el provider deja de acceder directamente a Drift.
 - `ListaPendientes` pasa a formar parte del esquema tipado de Drift. La fecha de creación pasa a ser `DateTime`.
@@ -149,5 +149,8 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 - La transición de pendiente a despensa se ejecuta en una única transacción.
 - La inserción de pendientes comprueba la clave normalizada dentro de una transacción y la tabla aplica una restricción única sobre esa clave.
 - Se centralizan colores y tema en `lib/core/theme`, recuperando `#2D5016` como verde principal.
-- No se implementan tests nuevos en esta PR.
-- El código generado de Drift debe regenerarse con `dart run build_runner build --delete-conflicting-outputs` antes de compilar.
+- Se corrigen las colisiones entre entidades de dominio y clases generadas por Drift ocultando `Producto`, `DespensaItem` y `ListaPendiente` en el import de `app_database.dart` del repositorio de lista.
+- Se añaden claves estables `ValueKey(item.id)` a los elementos animados de Compra y Despensa para que Flutter mantenga la identidad de cada tarjeta al eliminar otra y pueda animar correctamente el desplazamiento de las restantes.
+- El usuario ejecutó `dart run build_runner build --delete-conflicting-outputs` y confirmó que `flutter analyze` termina sin errores.
+- El usuario probó la app en el emulador Android y dio por correcta la animación de eliminación. Se observó una desconexión de Flutter con el dispositivo (`Lost connection to device`) al dejar de estar visible/cerrar la app, sin errores de aplicación asociados en el log compartido.
+- No se implementan tests nuevos en esta PR, según el alcance acordado; no consta una ejecución de `flutter test` para esta PR.
