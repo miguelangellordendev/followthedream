@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../../core/domain/origen_producto.dart';
 import '../../../../core/database/app_database.dart'
     hide Producto, DespensaItem;
+import '../../../../core/domain/origen_producto.dart';
 import '../../../producto/domain/entities/producto.dart';
 import '../../../producto/domain/entities/producto_off.dart';
 import '../../domain/entities/despensa_item.dart';
@@ -65,12 +65,6 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
               offBarcode: barcode.isEmpty ? null : barcode,
             ),
             origen: OrigenProducto.openFoodFacts,
-          ),
-        ));
-  }
-
-  Future<void> anadirEnTransaccion
-            ),
           ),
         ));
   }
@@ -141,7 +135,7 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
   }
 
   String _normalizarNombre(String nombre) =>
-      nombre.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+      nombre.trim().replaceAll(RegExp(r'\\s+'), ' ').toLowerCase();
 
   @override
   Future<void> actualizar(DespensaItem item) async {
@@ -157,6 +151,7 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
         cantidad: Value(item.cantidad),
         unidad: Value(item.unidad),
         caducaEl: Value(item.caducaEl),
+        origen: Value(item.origen.valor),
       ));
     });
   }
