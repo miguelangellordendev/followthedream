@@ -29,7 +29,7 @@ class ListaDriftRepositorio implements ListaRepositorio {
 
   @override
   Future<bool> anadir(String nombre) async {
-    final limpio = nombre.trim().replaceAll(RegExp(r'\\s+'), ' ');
+    final limpio = nombre.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (limpio.isEmpty) return false;
 
     final duplicado = await (_db.select(_db.listaPendientes)
