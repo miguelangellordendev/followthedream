@@ -50,7 +50,7 @@ Los colores compartidos se centralizan en `lib/core/theme/app_colors.dart` y el 
 
 ### Identidad de producto
 
-1. Si existe código de barras, se reutiliza el producto de catálogo con ese mismo `offBarcode`.
+1. Si existe código de barras, se reutiliza el producto de catálogo con ese mismo `offBarcode`; la base de datos impide códigos repetidos mediante un índice único parcial (solo valores no nulos).
 2. Si no existe código, se buscan productos manuales (sin `offBarcode`) por nombre normalizado: se recortan los extremos, se reducen secuencias de espacios y se compara sin distinguir mayúsculas/minúsculas.
 3. Si no hay coincidencia, se crea una ficha nueva.
 4. Cada alta en despensa crea una nueva entrada con su propio ID.
@@ -59,19 +59,20 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 
 ### Lista de la compra
 
-- `ListaPendientes` es una tabla Drift con `id`, `nombre`, `nombreNormalizado` y `createdAt` tipado como `DateTime`. `nombreNormalizado` almacena el nombre recortado, con espacios compactados y en minúsculas, y tiene una restricción única para evitar duplicados sin descargar todos los nombres.
+- `ListaPendientes` es una tabla Drift con `id`, `nombre`, `nombreNormalizado`, `offBarcode` opcional y `createdAt` tipado como `DateTime`. `nombreNormalizado` almacena el nombre recortado, con espacios compactados y en minúsculas. Los duplicados manuales se controlan por nombre normalizado y los productos OFF por código de barras, mediante índices únicos parciales separados.
 - `ListaRepositorio` define el contrato de dominio y `ListaDriftRepositorio` encapsula las consultas y escrituras Drift.
 - Los pendientes no crean una ficha de catálogo hasta que se marcan como comprados.
-- Los nombres se normalizan al añadir y no se permiten duplicados ignorando mayúsculas/minúsculas.
-- Al marcar un pendiente como comprado, la creación/reutilización del producto, la inserción en despensa y el borrado del pendiente se ejecutan dentro de una única transacción SQLite.
+- Los pendientes manuales no permiten duplicados por nombre normalizado. Los pendientes procedentes de OFF no permiten duplicados por código de barras; dos productos OFF distintos pueden compartir nombre sin confundirse.
+- Al marcar un pendiente como comprado, la creación/reutilización del producto, la inserción en despensa y el borrado del pendiente se ejecutan dentro de una única transacción SQLite. Si el pendiente procede de OFF, conserva su `offBarcode` al pasar a despensa.
 - La fecha de compra se guarda en `DespensaItems.createdAt`; no se añade una columna separada.
 
 ### Versionado y migraciones SQLite
 
-- La versión actual del esquema en esta rama es `3`.
-- `Productos`, `DespensaItems` y `ListaPendientes` están declaradas como tablas Drift; no se mantiene ninguna tabla funcional creada mediante SQL manual.
+- La versión actual del esquema en esta rama es `4`.
+- `Productos`, `DespensaItems` y `ListaPendientes` están declaradas como tablas Drift. Los índices únicos parciales se crean en la estrategia de migración para permitir múltiples valores `NULL` y aplicar unicidad solo a los códigos presentes.
 - La versión 2 introdujo originalmente `lista_pendientes` como tabla auxiliar con `created_at` de tipo texto.
 - La migración a versión 3 elimina esa tabla auxiliar antigua y la crea de nuevo mediante Drift, con fecha `DateTime`. Se conservan las tablas y los datos de despensa.
+- La migración de versión 3 a 4 reconstruye `lista_pendientes` conservando todos sus registros, añade `offBarcode` nullable y elimina la unicidad global anterior de `nombreNormalizado`. Crea índices únicos parciales para `offBarcode` no nulo y para `nombreNormalizado` cuando `offBarcode` es nulo. También crea un índice único parcial sobre `productos.offBarcode`.
 - Esta migración descarta los pendientes existentes de la tabla auxiliar v2. Es aceptable en la fase actual de desarrollo del MVP; no se implementa compatibilidad histórica ni conversión de esos datos de prueba.
 - Las instalaciones nuevas crean las tres tablas mediante `createAll()`.
 
@@ -173,3 +174,17 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 - El usuario ejecutó `dart run build_runner build --delete-conflicting-outputs` y confirmó que `flutter analyze` termina sin errores.
 - El usuario probó la app en el emulador Android y dio por correcta la animación de eliminación. Se observó una desconexión de Flutter con el dispositivo (`Lost connection to device`) al dejar de estar visible/cerrar la app, sin errores de aplicación asociados en el log compartido.
 - No se implementan tests nuevos en esta PR, según el alcance acordado; no consta una ejecución de `flutter test` para esta PR.
+
+
+### 2026-12-15 — PR #9: añadir productos OFF a Compra y Despensa
+
+- Se incrementa el esquema de versión 3 a 4 (la versión 3 ya corresponde a la refactorización Drift de la PR #7).
+- La migración reconstruye `lista_pendientes` sin descartar registros, añade `offBarcode` nullable y reemplaza la unicidad global de nombre por índices únicos parciales: barcode para productos OFF y nombre normalizado para pendientes manuales.
+- Se añade un índice único parcial sobre `productos.offBarcode`; los valores nulos de productos manuales pueden repetirse. Si existen códigos duplicados no nulos, la creación del índice falla explícitamente y la migración se revierte, sin borrar datos.
+- `ListaPendiente` incorpora `offBarcode`. Los contratos de lista y despensa aceptan `ProductoOff`.
+- Añadir a Compra comprueba duplicados por barcode cuando está disponible y por nombre normalizado solo para pendientes manuales. Si OFF no devuelve nombre, se usa «Producto sin nombre (barcode)».
+- Añadir directamente a Despensa reutiliza la ficha por barcode o crea una nueva, y siempre crea una entrada de cantidad `1 ud`.
+- Al marcar como comprado un pendiente OFF, se conserva el barcode en la ficha de producto. Las operaciones de escritura se realizan en transacciones.
+- El detalle OFF incorpora «Añadir a la lista» y «Añadir a la despensa», con confirmación mediante snackbar. La lista y la despensa actualizan su estado Riverpod al completar la operación.
+- Regenerar el código de Drift después de modificar las tablas: `dart run build_runner build --delete-conflicting-outputs`.
+- La migración conserva los pendientes existentes y los datos de productos/despensa. No se elimina información del usuario.
