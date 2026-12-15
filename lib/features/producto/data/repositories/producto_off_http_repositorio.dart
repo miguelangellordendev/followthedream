@@ -38,11 +38,10 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
   final Map<String, ProductoOff> _cachePorCodigo = {};
 
   ProductoOffHttpRepositorio({
-    required http.Client client,
+    required this._client,
     Uri? searchUri,
     Uri? productsUri,
-  })  : _client = client,
-        _searchUri = searchUri ?? Uri.https('search.openfoodfacts.org', '/search'),
+  })  : _searchUri = searchUri ?? Uri.https('search.openfoodfacts.org', '/search'),
         _productsUri = productsUri ??
             Uri.https('world.openfoodfacts.org', '/api/v3.6/product');
 
