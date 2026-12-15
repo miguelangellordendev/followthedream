@@ -18,14 +18,21 @@ class DetalleProductoOffScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Producto')),
       body: SafeArea(
-        child: producto.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => _EstadoDetalleError(error: error),
-          data: (item) => item == null
-              ? const _EstadoDetalleError(
-                  error: ProductoOffSinResultadosException(),
-                )
-              : _ContenidoDetalle(producto: item),
+        child: Column(
+          children: [
+            Expanded(
+              child: producto.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, _) => _EstadoDetalleError(error: error),
+                data: (item) => item == null
+                    ? const _EstadoDetalleError(
+                        error: ProductoOffSinResultadosException(),
+                      )
+                    : _ContenidoDetalle(producto: item),
+              ),
+            ),
+            const _AtribucionOff(),
+          ],
         ),
       ),
     );
@@ -96,7 +103,6 @@ class _ContenidoDetalle extends StatelessWidget {
           (dato) => _FilaDato(titulo: dato.$1, valor: dato.$2),
         ),
         const SizedBox(height: 16),
-        const _AtribucionOff(),
       ],
     );
   }
@@ -192,9 +198,13 @@ class _AtribucionOff extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 12),
-      child: Text(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      child: const Text(
         'Datos de Open Food Facts · ODbL 1.0.0 · Imágenes CC BY-SA 3.0',
         textAlign: TextAlign.center,
         style: TextStyle(color: AppColors.muted, fontSize: 11),
