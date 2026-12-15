@@ -85,7 +85,9 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
           .whereType<ProductoOff>()
           .toList(growable: false);
       for (final producto in productos) {
-        _cachePorCodigo[producto.barcode] = producto;
+        if (_tieneInformacion(producto)) {
+          _cachePorCodigo[producto.barcode] = producto;
+        }
       }
       return productos;
     } on SocketException {
@@ -101,7 +103,12 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
   Future<ProductoOff?> obtenerPorCodigoBarras(String barcode) async {
     final codigo = barcode.trim();
     final almacenado = _cachePorCodigo[codigo];
-    if (almacenado != null) return almacenado;
+    if (almacenado != null) {
+      if (!_tieneInformacion(almacenado)) {
+        throw const ProductoOffSinDatosException();
+      }
+      return almacenado;
+    }
     if (!_barcodePattern.hasMatch(codigo)) {
       throw const ProductoOffApiException(
         'El código de barras debe tener entre 8 y 14 dígitos.',
