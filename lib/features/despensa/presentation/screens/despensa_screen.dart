@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/presentation/widgets/origen_producto_etiqueta.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../providers/despensa_providers.dart';
 
@@ -159,6 +160,8 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
                                                   fontSize: 13,
                                                 ),
                                               ),
+                                              const SizedBox(height: 5),
+                                              OrigenProductoEtiqueta(origen: item.origen),
                                             ],
                                           ),
                                         ),
