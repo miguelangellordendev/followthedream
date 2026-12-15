@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/domain/origen_producto.dart';
 import '../../../../core/database/app_database.dart'
     hide Producto, DespensaItem, ListaPendiente;
 import '../../../despensa/data/local/despensa_drift_repositorio.dart';
@@ -26,6 +27,7 @@ class ListaDriftRepositorio implements ListaRepositorio {
               nombre: row.nombre,
               creadoEn: row.createdAt,
               offBarcode: row.offBarcode,
+              origen: OrigenProducto.fromStorage(row.origen),
             ))
         .toList();
   }
@@ -34,7 +36,10 @@ class ListaDriftRepositorio implements ListaRepositorio {
   Future<bool> anadir(String nombre) async {
     final limpio = _normalizarTexto(nombre);
     if (limpio.isEmpty) return false;
-    return _anadirPendiente(nombre: limpio);
+    return _anadirPendiente(
+      nombre: limpio,
+      origen: OrigenProducto.manual,
+    );
   }
 
   @override
@@ -46,12 +51,14 @@ class ListaDriftRepositorio implements ListaRepositorio {
     return _anadirPendiente(
       nombre: nombreFinal,
       offBarcode: barcode.isEmpty ? null : barcode,
+      origen: OrigenProducto.openFoodFacts,
     );
   }
 
   Future<bool> _anadirPendiente({
     required String nombre,
     String? offBarcode,
+    required OrigenProducto origen,
   }) async {
     final nombreNormalizado = nombre.toLowerCase();
     return _db.transaction(() async {
@@ -75,6 +82,7 @@ class ListaDriftRepositorio implements ListaRepositorio {
               offBarcode: Value(barcode == null || barcode.isEmpty
                   ? null
                   : barcode),
+              origen: Value(origen.valor),
             ),
           );
       return true;
@@ -110,6 +118,7 @@ class ListaDriftRepositorio implements ListaRepositorio {
             offBarcode: pendiente.offBarcode,
           ),
           compradoEn: DateTime.now(),
+          origen: OrigenProducto.fromStorage(pendiente.origen),
         ),
       );
 
