@@ -19,7 +19,8 @@ class ListaPendienteNotifier extends AsyncNotifier<List<ListaPendiente>> {
   ListaRepositorio get _repositorio => ref.read(listaRepositorioProvider);
 
   @override
-  Future<List<ListaPendiente>> build() => _repositorio.obtenerTodos();
+  Future<List<ListaPendiente>> build() =>
+      ref.watch(listaRepositorioProvider).obtenerTodos();
 
   Future<bool> anadir(String nombre) async {
     final anadido = await _repositorio.anadir(nombre);
