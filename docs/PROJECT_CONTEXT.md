@@ -101,7 +101,7 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 
 ## 6. Pruebas y validación
 
-La PR de la lista añadió pruebas para persistencia/deduplicación de pendientes y transición a despensa. La integración OFF añade pruebas unitarias con `http/testing.dart` y `MockClient`, sin red real, para parseo, campos opcionales nulos, error de red y búsqueda sin resultados. La ejecución local de estas pruebas y de `flutter analyze` debe confirmarse antes de integrar.
+La PR de la lista añadió pruebas para persistencia/deduplicación de pendientes y transición a despensa. La integración OFF añade pruebas unitarias con `http/testing.dart` y `MockClient`, sin red real, para parseo, campos opcionales nulos, error de red, búsqueda sin resultados y producto sin datos. La ejecución local de estas pruebas y de `flutter analyze` debe confirmarse antes de integrar.
 
 Siguen pendientes pruebas específicas para:
 - Atomicidad de la transición de pendiente a despensa.
