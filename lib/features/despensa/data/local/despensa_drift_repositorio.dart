@@ -42,36 +42,38 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
 
   @override
   Future<void> anadir(DespensaItem item) async {
-    await _db.transaction(() async {
-      final barcode = item.producto.offBarcode?.trim();
-      final productoExistente = barcode == null || barcode.isEmpty
-          ? await _buscarProductoManual(item.producto.nombre)
-          : await _buscarProductoPorBarcode(barcode);
+    await _db.transaction(() => anadirEnTransaccion(item));
+  }
 
-      final productoId = productoExistente?.id ?? item.producto.id;
+  Future<void> anadirEnTransaccion(DespensaItem item) async {
+    final barcode = item.producto.offBarcode?.trim();
+    final productoExistente = barcode == null || barcode.isEmpty
+        ? await _buscarProductoManual(item.producto.nombre)
+        : await _buscarProductoPorBarcode(barcode);
 
-      if (productoExistente == null) {
-        await _db.into(_db.productos).insert(
-              ProductosCompanion.insert(
-                id: item.producto.id,
-                nombre: item.producto.nombre.trim(),
-                offBarcode: Value(barcode == null || barcode.isEmpty
-                    ? null
-                    : barcode),
-              ),
-            );
-      }
+    final productoId = productoExistente?.id ?? item.producto.id;
 
-      await _db.into(_db.despensaItems).insert(
-            DespensaItemsCompanion.insert(
-              id: item.id,
-              productoId: productoId,
-              cantidad: Value(item.cantidad),
-              unidad: Value(item.unidad),
-              caducaEl: Value(item.caducaEl),
+    if (productoExistente == null) {
+      await _db.into(_db.productos).insert(
+            ProductosCompanion.insert(
+              id: item.producto.id,
+              nombre: item.producto.nombre.trim(),
+              offBarcode: Value(barcode == null || barcode.isEmpty
+                  ? null
+                  : barcode),
             ),
           );
-    });
+    }
+
+    await _db.into(_db.despensaItems).insert(
+          DespensaItemsCompanion.insert(
+            id: item.id,
+            productoId: productoId,
+            cantidad: Value(item.cantidad),
+            unidad: Value(item.unidad),
+            caducaEl: Value(item.caducaEl),
+          ),
+        );
   }
 
   Future<Producto?> _buscarProductoPorBarcode(String barcode) async {

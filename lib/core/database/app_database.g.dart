@@ -720,11 +720,332 @@ class DespensaItemsCompanion extends UpdateCompanion<DespensaItem> {
   }
 }
 
+class $ListaPendientesTable extends ListaPendientes
+    with TableInfo<$ListaPendientesTable, ListaPendiente> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ListaPendientesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nombreMeta = const VerificationMeta('nombre');
+  @override
+  late final GeneratedColumn<String> nombre = GeneratedColumn<String>(
+    'nombre',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nombreNormalizadoMeta = const VerificationMeta(
+    'nombreNormalizado',
+  );
+  @override
+  late final GeneratedColumn<String> nombreNormalizado =
+      GeneratedColumn<String>(
+        'nombre_normalizado',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+        defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    nombre,
+    nombreNormalizado,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'lista_pendientes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ListaPendiente> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('nombre')) {
+      context.handle(
+        _nombreMeta,
+        nombre.isAcceptableOrUnknown(data['nombre']!, _nombreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nombreMeta);
+    }
+    if (data.containsKey('nombre_normalizado')) {
+      context.handle(
+        _nombreNormalizadoMeta,
+        nombreNormalizado.isAcceptableOrUnknown(
+          data['nombre_normalizado']!,
+          _nombreNormalizadoMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nombreNormalizadoMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ListaPendiente map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ListaPendiente(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      nombre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nombre'],
+      )!,
+      nombreNormalizado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nombre_normalizado'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ListaPendientesTable createAlias(String alias) {
+    return $ListaPendientesTable(attachedDatabase, alias);
+  }
+}
+
+class ListaPendiente extends DataClass implements Insertable<ListaPendiente> {
+  final String id;
+  final String nombre;
+  final String nombreNormalizado;
+  final DateTime createdAt;
+  const ListaPendiente({
+    required this.id,
+    required this.nombre,
+    required this.nombreNormalizado,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['nombre'] = Variable<String>(nombre);
+    map['nombre_normalizado'] = Variable<String>(nombreNormalizado);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ListaPendientesCompanion toCompanion(bool nullToAbsent) {
+    return ListaPendientesCompanion(
+      id: Value(id),
+      nombre: Value(nombre),
+      nombreNormalizado: Value(nombreNormalizado),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ListaPendiente.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ListaPendiente(
+      id: serializer.fromJson<String>(json['id']),
+      nombre: serializer.fromJson<String>(json['nombre']),
+      nombreNormalizado: serializer.fromJson<String>(json['nombreNormalizado']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'nombre': serializer.toJson<String>(nombre),
+      'nombreNormalizado': serializer.toJson<String>(nombreNormalizado),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  ListaPendiente copyWith({
+    String? id,
+    String? nombre,
+    String? nombreNormalizado,
+    DateTime? createdAt,
+  }) => ListaPendiente(
+    id: id ?? this.id,
+    nombre: nombre ?? this.nombre,
+    nombreNormalizado: nombreNormalizado ?? this.nombreNormalizado,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ListaPendiente copyWithCompanion(ListaPendientesCompanion data) {
+    return ListaPendiente(
+      id: data.id.present ? data.id.value : this.id,
+      nombre: data.nombre.present ? data.nombre.value : this.nombre,
+      nombreNormalizado: data.nombreNormalizado.present
+          ? data.nombreNormalizado.value
+          : this.nombreNormalizado,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ListaPendiente(')
+          ..write('id: $id, ')
+          ..write('nombre: $nombre, ')
+          ..write('nombreNormalizado: $nombreNormalizado, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, nombre, nombreNormalizado, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ListaPendiente &&
+          other.id == this.id &&
+          other.nombre == this.nombre &&
+          other.nombreNormalizado == this.nombreNormalizado &&
+          other.createdAt == this.createdAt);
+}
+
+class ListaPendientesCompanion extends UpdateCompanion<ListaPendiente> {
+  final Value<String> id;
+  final Value<String> nombre;
+  final Value<String> nombreNormalizado;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const ListaPendientesCompanion({
+    this.id = const Value.absent(),
+    this.nombre = const Value.absent(),
+    this.nombreNormalizado = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ListaPendientesCompanion.insert({
+    required String id,
+    required String nombre,
+    required String nombreNormalizado,
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       nombre = Value(nombre),
+       nombreNormalizado = Value(nombreNormalizado);
+  static Insertable<ListaPendiente> custom({
+    Expression<String>? id,
+    Expression<String>? nombre,
+    Expression<String>? nombreNormalizado,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (nombre != null) 'nombre': nombre,
+      if (nombreNormalizado != null) 'nombre_normalizado': nombreNormalizado,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ListaPendientesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? nombre,
+    Value<String>? nombreNormalizado,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return ListaPendientesCompanion(
+      id: id ?? this.id,
+      nombre: nombre ?? this.nombre,
+      nombreNormalizado: nombreNormalizado ?? this.nombreNormalizado,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (nombre.present) {
+      map['nombre'] = Variable<String>(nombre.value);
+    }
+    if (nombreNormalizado.present) {
+      map['nombre_normalizado'] = Variable<String>(nombreNormalizado.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ListaPendientesCompanion(')
+          ..write('id: $id, ')
+          ..write('nombre: $nombre, ')
+          ..write('nombreNormalizado: $nombreNormalizado, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ProductosTable productos = $ProductosTable(this);
   late final $DespensaItemsTable despensaItems = $DespensaItemsTable(this);
+  late final $ListaPendientesTable listaPendientes = $ListaPendientesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -732,6 +1053,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     productos,
     despensaItems,
+    listaPendientes,
   ];
 }
 
@@ -1362,6 +1684,204 @@ typedef $$DespensaItemsTableProcessedTableManager =
       DespensaItem,
       PrefetchHooks Function({bool productoId})
     >;
+typedef $$ListaPendientesTableCreateCompanionBuilder =
+    ListaPendientesCompanion Function({
+      required String id,
+      required String nombre,
+      required String nombreNormalizado,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+typedef $$ListaPendientesTableUpdateCompanionBuilder =
+    ListaPendientesCompanion Function({
+      Value<String> id,
+      Value<String> nombre,
+      Value<String> nombreNormalizado,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$ListaPendientesTableFilterComposer
+    extends Composer<_$AppDatabase, $ListaPendientesTable> {
+  $$ListaPendientesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nombre => $composableBuilder(
+    column: $table.nombre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nombreNormalizado => $composableBuilder(
+    column: $table.nombreNormalizado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ListaPendientesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ListaPendientesTable> {
+  $$ListaPendientesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nombre => $composableBuilder(
+    column: $table.nombre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nombreNormalizado => $composableBuilder(
+    column: $table.nombreNormalizado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ListaPendientesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ListaPendientesTable> {
+  $$ListaPendientesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get nombre =>
+      $composableBuilder(column: $table.nombre, builder: (column) => column);
+
+  GeneratedColumn<String> get nombreNormalizado => $composableBuilder(
+    column: $table.nombreNormalizado,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$ListaPendientesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ListaPendientesTable,
+          ListaPendiente,
+          $$ListaPendientesTableFilterComposer,
+          $$ListaPendientesTableOrderingComposer,
+          $$ListaPendientesTableAnnotationComposer,
+          $$ListaPendientesTableCreateCompanionBuilder,
+          $$ListaPendientesTableUpdateCompanionBuilder,
+          (
+            ListaPendiente,
+            BaseReferences<
+              _$AppDatabase,
+              $ListaPendientesTable,
+              ListaPendiente
+            >,
+          ),
+          ListaPendiente,
+          PrefetchHooks Function()
+        > {
+  $$ListaPendientesTableTableManager(
+    _$AppDatabase db,
+    $ListaPendientesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ListaPendientesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ListaPendientesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ListaPendientesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> nombre = const Value.absent(),
+                Value<String> nombreNormalizado = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ListaPendientesCompanion(
+                id: id,
+                nombre: nombre,
+                nombreNormalizado: nombreNormalizado,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String nombre,
+                required String nombreNormalizado,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ListaPendientesCompanion.insert(
+                id: id,
+                nombre: nombre,
+                nombreNormalizado: nombreNormalizado,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ListaPendientesTable, ListaPendiente>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ListaPendientesTable,
+                    ListaPendiente
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ListaPendientesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ListaPendientesTable,
+      ListaPendiente,
+      $$ListaPendientesTableFilterComposer,
+      $$ListaPendientesTableOrderingComposer,
+      $$ListaPendientesTableAnnotationComposer,
+      $$ListaPendientesTableCreateCompanionBuilder,
+      $$ListaPendientesTableUpdateCompanionBuilder,
+      (
+        ListaPendiente,
+        BaseReferences<_$AppDatabase, $ListaPendientesTable, ListaPendiente>,
+      ),
+      ListaPendiente,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1370,4 +1890,6 @@ class $AppDatabaseManager {
       $$ProductosTableTableManager(_db, _db.productos);
   $$DespensaItemsTableTableManager get despensaItems =>
       $$DespensaItemsTableTableManager(_db, _db.despensaItems);
+  $$ListaPendientesTableTableManager get listaPendientes =>
+      $$ListaPendientesTableTableManager(_db, _db.listaPendientes);
 }

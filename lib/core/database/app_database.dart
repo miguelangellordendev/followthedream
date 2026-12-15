@@ -27,7 +27,18 @@ class DespensaItems extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Productos, DespensaItems])
+class ListaPendientes extends Table {
+  TextColumn get id => text()();
+  TextColumn get nombre => text()();
+  TextColumn get nombreNormalizado => text().unique()();
+  DateTimeColumn get createdAt =>
+      dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Productos, DespensaItems, ListaPendientes])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor, bool cargarDatosDemo = false])
       : _cargarDatosDemo = cargarDatosDemo,
@@ -36,39 +47,34 @@ class AppDatabase extends _$AppDatabase {
   final bool _cargarDatosDemo;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
-          await _crearTablaPendientes();
         },
         onUpgrade: (m, from, to) async {
-          if (from < 2) await _crearTablaPendientes();
+          if (from < 3) {
+            await customStatement('DROP TABLE IF EXISTS lista_pendientes');
+            await m.createTable(listaPendientes);
+          }
         },
         beforeOpen: (_) async {
           if (_cargarDatosDemo) await _insertarDatosDemoSiVacia();
         },
       );
 
-  Future<void> _crearTablaPendientes() => customStatement('''
-    CREATE TABLE IF NOT EXISTS lista_pendientes (
-      id TEXT NOT NULL PRIMARY KEY,
-      nombre TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    )
-  ''');
-
   Future<void> _insertarDatosDemoSiVacia() async {
     final totalDespensa = await (selectOnly(despensaItems)
           ..addColumns([despensaItems.id.count()]))
         .map((row) => row.read(despensaItems.id.count()) ?? 0)
         .getSingle();
-    final pendientes = await customSelect(
-      'SELECT COUNT(*) AS total FROM lista_pendientes',
-    ).getSingle();
-    if (totalDespensa > 0 || pendientes.read<int>('total') > 0) return;
+    final totalPendientes = await (selectOnly(listaPendientes)
+          ..addColumns([listaPendientes.id.count()]))
+        .map((row) => row.read(listaPendientes.id.count()) ?? 0)
+        .getSingle();
+    if (totalDespensa > 0 || totalPendientes > 0) return;
 
     final ahora = DateTime.now();
     final mesPasado = DateTime(ahora.year, ahora.month - 1, 12);
@@ -96,19 +102,15 @@ class AppDatabase extends _$AppDatabase {
         ));
       }
 
-      final fechaPendiente = ahora.toIso8601String();
-      await customStatement(
-        'INSERT INTO lista_pendientes (id, nombre, created_at) VALUES (?, ?, ?)',
-        ['demo-pendiente-1', 'Pan', fechaPendiente],
-      );
-      await customStatement(
-        'INSERT INTO lista_pendientes (id, nombre, created_at) VALUES (?, ?, ?)',
-        ['demo-pendiente-2', 'Yogures', fechaPendiente],
-      );
-      await customStatement(
-        'INSERT INTO lista_pendientes (id, nombre, created_at) VALUES (?, ?, ?)',
-        ['demo-pendiente-3', 'Plátanos', fechaPendiente],
-      );
+      for (final nombre in ['Pan', 'Yogures', 'Plátanos']) {
+        await into(listaPendientes).insert(
+          ListaPendientesCompanion.insert(
+            id: 'demo-pendiente-${nombre.toLowerCase()}',
+            nombre: nombre,
+            nombreNormalizado: nombre.toLowerCase(),
+          ),
+        );
+      }
     });
   }
 }

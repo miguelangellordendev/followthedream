@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
 class AnadirScreen extends StatelessWidget {
   final VoidCallback onAnadirManual;
 
@@ -54,7 +56,7 @@ class _OpcionDestacada extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF176B4A),
+      color: AppColors.primary,
       borderRadius: BorderRadius.circular(26),
       child: InkWell(
         onTap: onTap,
@@ -75,7 +77,7 @@ class _OpcionDestacada extends StatelessWidget {
                     ),
                     child: const Icon(
                       Icons.edit_outlined,
-                      color: Color(0xFFFFFDF8),
+                      color: AppColors.onPrimary,
                       size: 25,
                     ),
                   ),
@@ -84,12 +86,12 @@ class _OpcionDestacada extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFFFFDF8),
+                      color: AppColors.onPrimary,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.arrow_forward,
-                      color: Color(0xFF176B4A),
+                      color: AppColors.primary,
                       size: 20,
                     ),
                   ),
@@ -99,7 +101,7 @@ class _OpcionDestacada extends StatelessWidget {
               Text(
                 'Añadir manualmente',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: const Color(0xFFFFFDF8),
+                      color: AppColors.onPrimary,
                       fontWeight: FontWeight.w600,
                     ),
               ),
@@ -107,7 +109,7 @@ class _OpcionDestacada extends StatelessWidget {
               const Text(
                 'Escribe el nombre del producto y apárcalo en tu lista de la compra.',
                 style: TextStyle(
-                  color: Color(0xFFD7E7DB),
+                  color: AppColors.successSoft,
                   fontSize: 15,
                   height: 1.5,
                 ),
@@ -137,8 +139,8 @@ class _OpcionAnadir extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFEFB),
-        border: Border.all(color: const Color(0xFFE7E5DC)),
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -147,10 +149,10 @@ class _OpcionAnadir extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: const Color(0xFFF0EDE4),
+              color: AppColors.beige,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(icon, color: const Color(0xFF66766B), size: 23),
+            child: Icon(icon, color: AppColors.muted, size: 23),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -162,7 +164,7 @@ class _OpcionAnadir extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF26352D),
+                    color: AppColors.primaryDark,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -171,7 +173,7 @@ class _OpcionAnadir extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 13,
                     height: 1.4,
-                    color: Color(0xFF66766B),
+                    color: AppColors.muted,
                   ),
                 ),
               ],
@@ -181,7 +183,7 @@ class _OpcionAnadir extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0EDE4),
+              color: AppColors.beige,
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
@@ -190,7 +192,7 @@ class _OpcionAnadir extends StatelessWidget {
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.3,
-                color: Color(0xFF66766B),
+                color: AppColors.muted,
               ),
             ),
           ),
