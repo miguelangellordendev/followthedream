@@ -29,7 +29,8 @@ class DespensaItems extends Table {
 
 class ListaPendientes extends Table {
   TextColumn get id => text()();
-  TextColumn get nombre => text().customConstraint('COLLATE NOCASE UNIQUE')();
+  TextColumn get nombre => text()();
+  TextColumn get nombreNormalizado => text().unique()();
   DateTimeColumn get createdAt =>
       dateTime().withDefault(currentDateAndTime)();
 
@@ -106,6 +107,7 @@ class AppDatabase extends _$AppDatabase {
           ListaPendientesCompanion.insert(
             id: 'demo-pendiente-${nombre.toLowerCase()}',
             nombre: nombre,
+            nombreNormalizado: nombre.toLowerCase(),
           ),
         );
       }
