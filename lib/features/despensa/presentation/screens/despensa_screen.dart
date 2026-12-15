@@ -11,69 +11,220 @@ class DespensaScreen extends ConsumerStatefulWidget {
 }
 
 class _DespensaScreenState extends ConsumerState<DespensaScreen> {
-  final _controller = TextEditingController();
+  final Set<String> _eliminando = {};
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  String _etiquetaCompra(DateTime? fecha) {
+    if (fecha == null) return 'Fecha no disponible';
+    final ahora = DateTime.now();
+    final hoy = DateTime(ahora.year, ahora.month, ahora.day);
+    final dia = DateTime(fecha.year, fecha.month, fecha.day);
+    final diferencia = hoy.difference(dia).inDays;
+    if (diferencia == 0) return 'Comprado hoy';
+    if (diferencia == 1) return 'Comprado ayer';
+    const meses = [
+      'ene', 'feb', 'mar', 'abr', 'may', 'jun',
+      'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+    ];
+    final fechaBreve = '${fecha.day} ${meses[fecha.month - 1]}';
+    return fecha.year == ahora.year
+        ? 'Comprado el $fechaBreve'
+        : 'Comprado el $fechaBreve ${fecha.year}';
   }
 
-  void _anadir() {
-    final nombre = _controller.text.trim();
-    if (nombre.isEmpty) return;
-    ref.read(despensaProvider.notifier).anadir(nombre);
-    _controller.clear();
+  Future<void> _eliminar(String id) async {
+    if (_eliminando.contains(id)) return;
+    setState(() => _eliminando.add(id));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!mounted) return;
+    await ref.read(despensaProvider.notifier).eliminar(id);
+    if (!mounted) return;
+    setState(() => _eliminando.remove(id));
   }
 
   @override
   Widget build(BuildContext context) {
     final despensa = ref.watch(despensaProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Mi despensa')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(
+              'Despensa',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: 28),
             Row(
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    decoration: const InputDecoration(
-                      hintText: 'Añadir producto',
-                      border: OutlineInputBorder(),
-                    ),
-                    onSubmitted: (_) => _anadir(),
-                  ),
+                Text(
+                  'En casa',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF66766B),
+                      ),
                 ),
-                const SizedBox(width: 8),
-                FilledButton(onPressed: _anadir, child: const Icon(Icons.add)),
+                const Spacer(),
+                despensa.when(
+                  loading: () => const SizedBox.shrink(),
+                  error: (e, _) => const SizedBox.shrink(),
+                  data: (items) => items.isEmpty
+                      ? const SizedBox.shrink()
+                      : Text(
+                          '${items.length}',
+                          style: const TextStyle(
+                            color: Color(0xFF66806A),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Expanded(
               child: despensa.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(child: Text('Error: $e')),
+                error: (e, _) =>
+                    Center(child: Text('No se pudo cargar la despensa: $e')),
                 data: (items) => items.isEmpty
-                    ? const Center(child: Text('Tu despensa está vacía'))
-                    : ListView.builder(
+                    ? const _EstadoVacioDespensa()
+                    : ListView.separated(
+                        padding: const EdgeInsets.only(bottom: 8),
                         itemCount: items.length,
-                        itemBuilder: (context, i) {
-                          final item = items[i];
-                          return ListTile(
-                            title: Text(item.producto.nombre),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () => ref
-                                  .read(despensaProvider.notifier)
-                                  .eliminar(item.id),
-                            ),
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final item = items[index];
+                          final nombre = item.producto.nombre;
+                          final eliminando = _eliminando.contains(item.id);
+                          return AnimatedSize(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.ease,
+                            alignment: Alignment.topCenter,
+                            child: eliminando
+                                ? const SizedBox(width: double.infinity, height: 0)
+                                : Container(
+                                    constraints: const BoxConstraints(minHeight: 66),
+                                    padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFFFEFB),
+                                      border: Border.all(
+                                        color: const Color(0xFFE7E5DC),
+                                      ),
+                                      borderRadius: BorderRadius.circular(18),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 44,
+                                          height: 44,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFE8EFE7),
+                                            borderRadius: BorderRadius.circular(14),
+                                          ),
+                                          child: Text(
+                                            nombre.isEmpty
+                                                ? '?'
+                                                : nombre[0].toUpperCase(),
+                                            style: const TextStyle(
+                                              color: Color(0xFF315B3B),
+                                              fontSize: 19,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                nombre,
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 15,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 3),
+                                              Text(
+                                                _etiquetaCompra(item.compradoEn),
+                                                style: const TextStyle(
+                                                  color: Color(0xFF7A8179),
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        IconButton(
+                                          tooltip: 'Quitar de la despensa',
+                                          visualDensity: VisualDensity.compact,
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                            size: 20,
+                                            color: Color(0xFF78847B),
+                                          ),
+                                          onPressed: () => _eliminar(item.id),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                           );
                         },
                       ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EstadoVacioDespensa extends StatelessWidget {
+  const _EstadoVacioDespensa();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 36, 16, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF0EDE4),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.inventory_2_outlined,
+                color: Color(0xFF176B4A),
+                size: 25,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'La despensa está vacía',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF26352D),
+                  ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Cuando marques un producto como comprado en la lista, aparecerá aquí.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.5,
+                color: Color(0xFF66766B),
               ),
             ),
           ],

@@ -60,7 +60,7 @@ Un producto con código de barras y uno manual con el mismo nombre no se fusiona
 ### Persistencia
 
 - La base local se define en `lib/core/database/app_database.dart`.
-- La versión actual del esquema es `1`.
+- La versión actual del esquema es `2`.
 - La relación entre entrada y producto es una referencia de clave foránea.
 - La operación de alta resuelve/reutiliza el producto y crea la entrada dentro de una transacción.
 
@@ -80,12 +80,16 @@ Cambiar únicamente la lógica de consulta/alta, sin alterar tablas ni columnas,
 
 ## 6. Pruebas
 
-Las pruebas de repositorio deben cubrir como mínimo:
+Las pruebas automatizadas existentes deben cubrir como mínimo:
 
 - Reutilización de producto manual por nombre normalizado.
 - Reutilización de producto por código de barras.
 - Separación de códigos de barras distintos.
 - Eliminación de una entrada sin eliminar el producto ni otras entradas.
+- Persistencia de pendientes en SQLite y prevención de duplicados por nombre, ignorando mayúsculas/minúsculas.
+- Transición de un pendiente a una entrada de despensa al marcarlo como comprado.
+
+La PR #6 añade las dos últimas pruebas en `test/features/lista/presentation/lista_providers_test.dart`. La carga de datos demo y la migración de esquema todavía no tienen pruebas específicas.
 
 Ejecutar desde la raíz:
 
@@ -114,3 +118,35 @@ flutter analyze
 - No se fusionan automáticamente registros duplicados preexistentes.
 - No se modifica el esquema SQLite; por tanto, se mantiene `schemaVersion = 1`.
 - Se añaden pruebas del comportamiento de reutilización y eliminación.
+
+
+## 9. Lista de la compra y despensa
+
+- La aplicación abre inicialmente la pantalla «Lista de la compra».
+- La navegación inferior tiene tres pestañas: «Compra», «Despensa» y «Añadir».
+- En «Compra» se pueden añadir manualmente productos a «Pendientes» mediante el campo «¿Qué necesitas?».
+- Cada pendiente tiene una casilla para marcarlo como comprado; al hacerlo pasa automáticamente a la despensa.
+- «Despensa» muestra las entradas compradas y su fecha («Comprado hoy», «Comprado ayer» o fecha breve; se añade el año cuando la compra pertenece a otro año).
+- Desde la despensa se pueden eliminar entradas; desde pendientes se pueden eliminar productos.
+- En «Añadir», la opción manual vuelve a la lista de la compra. Escanear código de barras, fotografiar producto y escanear ticket se muestran como «Próximamente».
+- Los datos de lista y despensa se guardan localmente y están disponibles sin conexión. No hay cuentas ni sincronización entre dispositivos.
+- En modo debug se insertan datos de demostración únicamente si la despensa y la lista están vacías; las compilaciones de producción no los cargan.
+
+### Persistencia de pendientes y fecha de compra
+
+- Los pendientes se guardan como texto en la tabla auxiliar SQLite `lista_pendientes` (`id`, `nombre`, `created_at`). No crean una ficha de catálogo hasta que se marcan como comprados.
+- Al marcar un pendiente como comprado, se crea una entrada en `DespensaItems` y se elimina de `lista_pendientes`.
+- Se reutiliza `DespensaItems.createdAt` como fecha de compra; no se añade una columna nueva para ella.
+- Se evita añadir dos pendientes con el mismo nombre, ignorando mayúsculas/minúsculas. Se permiten entradas repetidas en la despensa.
+- La tabla auxiliar se crea mediante SQL administrado por la estrategia de migración de Drift. El esquema versionado pasa a `2`; las instalaciones con versión `1` crean la tabla al actualizar. Los datos existentes de despensa se conservan.
+
+### 2026-12-14 — PR #6: lista de la compra, despensa y datos de desarrollo
+
+- Se incorpora la navegación «Compra», «Despensa» y «Añadir», con la lista de pendientes persistente y su transición automática a la despensa al marcar un producto como comprado.
+- Se amplía SQLite a schema version 2 para crear la tabla auxiliar `lista_pendientes`; las instalaciones existentes conservan sus datos.
+- La despensa muestra la fecha de compra. Usa «Comprado hoy» y «Comprado ayer» cuando corresponde; para otras fechas muestra día y mes, añadiendo el año si es distinto del actual.
+- Compra y Despensa usan tarjetas individuales, estados vacíos con sus textos e iconos, y cabeceras sin subtítulos. La pestaña Despensa usa `Icons.kitchen_outlined` / `Icons.kitchen`.
+- Marcar como comprado incluye animación de check y confirmación; los duplicados muestran un aviso. La eliminación de entradas recupera la animación de colapso.
+- «Añadir» ofrece alta manual y accesos informativos «Próximamente», con descripciones completas y espaciado uniforme.
+- En modo debug se insertan datos de demostración de distintas fechas (incluidos 2025 y el cambio 2025/2026) y varios pendientes, solo si ambas listas están vacías. En release no se cargan.
+- Los cambios visuales y los datos de demostración no requieren cambios adicionales al esquema de la PR; no se han ejecutado `flutter test` ni `flutter analyze` desde el entorno remoto.
