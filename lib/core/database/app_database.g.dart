@@ -386,6 +386,16 @@ class $DespensaItemsTable extends DespensaItems
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _origenMeta = const VerificationMeta('origen');
+  @override
+  late final GeneratedColumn<String> origen = GeneratedColumn<String>(
+    'origen',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('manual'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -394,6 +404,7 @@ class $DespensaItemsTable extends DespensaItems
     unidad,
     caducaEl,
     createdAt,
+    origen,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -444,6 +455,12 @@ class $DespensaItemsTable extends DespensaItems
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('origen')) {
+      context.handle(
+        _origenMeta,
+        origen.isAcceptableOrUnknown(data['origen']!, _origenMeta),
+      );
+    }
     return context;
   }
 
@@ -477,6 +494,10 @@ class $DespensaItemsTable extends DespensaItems
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      origen: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origen'],
+      )!,
     );
   }
 
@@ -493,6 +514,7 @@ class DespensaItem extends DataClass implements Insertable<DespensaItem> {
   final String unidad;
   final DateTime? caducaEl;
   final DateTime createdAt;
+  final String origen;
   const DespensaItem({
     required this.id,
     required this.productoId,
@@ -500,6 +522,7 @@ class DespensaItem extends DataClass implements Insertable<DespensaItem> {
     required this.unidad,
     this.caducaEl,
     required this.createdAt,
+    required this.origen,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -512,6 +535,7 @@ class DespensaItem extends DataClass implements Insertable<DespensaItem> {
       map['caduca_el'] = Variable<DateTime>(caducaEl);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    map['origen'] = Variable<String>(origen);
     return map;
   }
 
@@ -525,6 +549,7 @@ class DespensaItem extends DataClass implements Insertable<DespensaItem> {
           ? const Value.absent()
           : Value(caducaEl),
       createdAt: Value(createdAt),
+      origen: Value(origen),
     );
   }
 
@@ -540,6 +565,7 @@ class DespensaItem extends DataClass implements Insertable<DespensaItem> {
       unidad: serializer.fromJson<String>(json['unidad']),
       caducaEl: serializer.fromJson<DateTime?>(json['caducaEl']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      origen: serializer.fromJson<String>(json['origen']),
     );
   }
   @override
@@ -552,6 +578,7 @@ class DespensaItem extends DataClass implements Insertable<DespensaItem> {
       'unidad': serializer.toJson<String>(unidad),
       'caducaEl': serializer.toJson<DateTime?>(caducaEl),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'origen': serializer.toJson<String>(origen),
     };
   }
 
@@ -562,6 +589,7 @@ class DespensaItem extends DataClass implements Insertable<DespensaItem> {
     String? unidad,
     Value<DateTime?> caducaEl = const Value.absent(),
     DateTime? createdAt,
+    String? origen,
   }) => DespensaItem(
     id: id ?? this.id,
     productoId: productoId ?? this.productoId,
@@ -569,6 +597,7 @@ class DespensaItem extends DataClass implements Insertable<DespensaItem> {
     unidad: unidad ?? this.unidad,
     caducaEl: caducaEl.present ? caducaEl.value : this.caducaEl,
     createdAt: createdAt ?? this.createdAt,
+    origen: origen ?? this.origen,
   );
   DespensaItem copyWithCompanion(DespensaItemsCompanion data) {
     return DespensaItem(
@@ -580,6 +609,7 @@ class DespensaItem extends DataClass implements Insertable<DespensaItem> {
       unidad: data.unidad.present ? data.unidad.value : this.unidad,
       caducaEl: data.caducaEl.present ? data.caducaEl.value : this.caducaEl,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      origen: data.origen.present ? data.origen.value : this.origen,
     );
   }
 
@@ -591,14 +621,22 @@ class DespensaItem extends DataClass implements Insertable<DespensaItem> {
           ..write('cantidad: $cantidad, ')
           ..write('unidad: $unidad, ')
           ..write('caducaEl: $caducaEl, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('origen: $origen')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, productoId, cantidad, unidad, caducaEl, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    productoId,
+    cantidad,
+    unidad,
+    caducaEl,
+    createdAt,
+    origen,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -608,7 +646,8 @@ class DespensaItem extends DataClass implements Insertable<DespensaItem> {
           other.cantidad == this.cantidad &&
           other.unidad == this.unidad &&
           other.caducaEl == this.caducaEl &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.origen == this.origen);
 }
 
 class DespensaItemsCompanion extends UpdateCompanion<DespensaItem> {
@@ -618,6 +657,7 @@ class DespensaItemsCompanion extends UpdateCompanion<DespensaItem> {
   final Value<String> unidad;
   final Value<DateTime?> caducaEl;
   final Value<DateTime> createdAt;
+  final Value<String> origen;
   final Value<int> rowid;
   const DespensaItemsCompanion({
     this.id = const Value.absent(),
@@ -626,6 +666,7 @@ class DespensaItemsCompanion extends UpdateCompanion<DespensaItem> {
     this.unidad = const Value.absent(),
     this.caducaEl = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.origen = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DespensaItemsCompanion.insert({
@@ -635,6 +676,7 @@ class DespensaItemsCompanion extends UpdateCompanion<DespensaItem> {
     this.unidad = const Value.absent(),
     this.caducaEl = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.origen = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        productoId = Value(productoId);
@@ -645,6 +687,7 @@ class DespensaItemsCompanion extends UpdateCompanion<DespensaItem> {
     Expression<String>? unidad,
     Expression<DateTime>? caducaEl,
     Expression<DateTime>? createdAt,
+    Expression<String>? origen,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -654,6 +697,7 @@ class DespensaItemsCompanion extends UpdateCompanion<DespensaItem> {
       if (unidad != null) 'unidad': unidad,
       if (caducaEl != null) 'caduca_el': caducaEl,
       if (createdAt != null) 'created_at': createdAt,
+      if (origen != null) 'origen': origen,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -665,6 +709,7 @@ class DespensaItemsCompanion extends UpdateCompanion<DespensaItem> {
     Value<String>? unidad,
     Value<DateTime?>? caducaEl,
     Value<DateTime>? createdAt,
+    Value<String>? origen,
     Value<int>? rowid,
   }) {
     return DespensaItemsCompanion(
@@ -674,6 +719,7 @@ class DespensaItemsCompanion extends UpdateCompanion<DespensaItem> {
       unidad: unidad ?? this.unidad,
       caducaEl: caducaEl ?? this.caducaEl,
       createdAt: createdAt ?? this.createdAt,
+      origen: origen ?? this.origen,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -699,6 +745,9 @@ class DespensaItemsCompanion extends UpdateCompanion<DespensaItem> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (origen.present) {
+      map['origen'] = Variable<String>(origen.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -714,6 +763,7 @@ class DespensaItemsCompanion extends UpdateCompanion<DespensaItem> {
           ..write('unidad: $unidad, ')
           ..write('caducaEl: $caducaEl, ')
           ..write('createdAt: $createdAt, ')
+          ..write('origen: $origen, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -755,8 +805,18 @@ class $ListaPendientesTable extends ListaPendientes
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: true,
-        defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
       );
+  static const VerificationMeta _offBarcodeMeta = const VerificationMeta(
+    'offBarcode',
+  );
+  @override
+  late final GeneratedColumn<String> offBarcode = GeneratedColumn<String>(
+    'off_barcode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -769,12 +829,24 @@ class $ListaPendientesTable extends ListaPendientes
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _origenMeta = const VerificationMeta('origen');
+  @override
+  late final GeneratedColumn<String> origen = GeneratedColumn<String>(
+    'origen',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('manual'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     nombre,
     nombreNormalizado,
+    offBarcode,
     createdAt,
+    origen,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -812,10 +884,22 @@ class $ListaPendientesTable extends ListaPendientes
     } else if (isInserting) {
       context.missing(_nombreNormalizadoMeta);
     }
+    if (data.containsKey('off_barcode')) {
+      context.handle(
+        _offBarcodeMeta,
+        offBarcode.isAcceptableOrUnknown(data['off_barcode']!, _offBarcodeMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('origen')) {
+      context.handle(
+        _origenMeta,
+        origen.isAcceptableOrUnknown(data['origen']!, _origenMeta),
       );
     }
     return context;
@@ -839,9 +923,17 @@ class $ListaPendientesTable extends ListaPendientes
         DriftSqlType.string,
         data['${effectivePrefix}nombre_normalizado'],
       )!,
+      offBarcode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}off_barcode'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
+      )!,
+      origen: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origen'],
       )!,
     );
   }
@@ -856,12 +948,16 @@ class ListaPendiente extends DataClass implements Insertable<ListaPendiente> {
   final String id;
   final String nombre;
   final String nombreNormalizado;
+  final String? offBarcode;
   final DateTime createdAt;
+  final String origen;
   const ListaPendiente({
     required this.id,
     required this.nombre,
     required this.nombreNormalizado,
+    this.offBarcode,
     required this.createdAt,
+    required this.origen,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -869,7 +965,11 @@ class ListaPendiente extends DataClass implements Insertable<ListaPendiente> {
     map['id'] = Variable<String>(id);
     map['nombre'] = Variable<String>(nombre);
     map['nombre_normalizado'] = Variable<String>(nombreNormalizado);
+    if (!nullToAbsent || offBarcode != null) {
+      map['off_barcode'] = Variable<String>(offBarcode);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
+    map['origen'] = Variable<String>(origen);
     return map;
   }
 
@@ -878,7 +978,11 @@ class ListaPendiente extends DataClass implements Insertable<ListaPendiente> {
       id: Value(id),
       nombre: Value(nombre),
       nombreNormalizado: Value(nombreNormalizado),
+      offBarcode: offBarcode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(offBarcode),
       createdAt: Value(createdAt),
+      origen: Value(origen),
     );
   }
 
@@ -891,7 +995,9 @@ class ListaPendiente extends DataClass implements Insertable<ListaPendiente> {
       id: serializer.fromJson<String>(json['id']),
       nombre: serializer.fromJson<String>(json['nombre']),
       nombreNormalizado: serializer.fromJson<String>(json['nombreNormalizado']),
+      offBarcode: serializer.fromJson<String?>(json['offBarcode']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      origen: serializer.fromJson<String>(json['origen']),
     );
   }
   @override
@@ -901,7 +1007,9 @@ class ListaPendiente extends DataClass implements Insertable<ListaPendiente> {
       'id': serializer.toJson<String>(id),
       'nombre': serializer.toJson<String>(nombre),
       'nombreNormalizado': serializer.toJson<String>(nombreNormalizado),
+      'offBarcode': serializer.toJson<String?>(offBarcode),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'origen': serializer.toJson<String>(origen),
     };
   }
 
@@ -909,12 +1017,16 @@ class ListaPendiente extends DataClass implements Insertable<ListaPendiente> {
     String? id,
     String? nombre,
     String? nombreNormalizado,
+    Value<String?> offBarcode = const Value.absent(),
     DateTime? createdAt,
+    String? origen,
   }) => ListaPendiente(
     id: id ?? this.id,
     nombre: nombre ?? this.nombre,
     nombreNormalizado: nombreNormalizado ?? this.nombreNormalizado,
+    offBarcode: offBarcode.present ? offBarcode.value : this.offBarcode,
     createdAt: createdAt ?? this.createdAt,
+    origen: origen ?? this.origen,
   );
   ListaPendiente copyWithCompanion(ListaPendientesCompanion data) {
     return ListaPendiente(
@@ -923,7 +1035,11 @@ class ListaPendiente extends DataClass implements Insertable<ListaPendiente> {
       nombreNormalizado: data.nombreNormalizado.present
           ? data.nombreNormalizado.value
           : this.nombreNormalizado,
+      offBarcode: data.offBarcode.present
+          ? data.offBarcode.value
+          : this.offBarcode,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      origen: data.origen.present ? data.origen.value : this.origen,
     );
   }
 
@@ -933,13 +1049,16 @@ class ListaPendiente extends DataClass implements Insertable<ListaPendiente> {
           ..write('id: $id, ')
           ..write('nombre: $nombre, ')
           ..write('nombreNormalizado: $nombreNormalizado, ')
-          ..write('createdAt: $createdAt')
+          ..write('offBarcode: $offBarcode, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('origen: $origen')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, nombre, nombreNormalizado, createdAt);
+  int get hashCode =>
+      Object.hash(id, nombre, nombreNormalizado, offBarcode, createdAt, origen);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -947,27 +1066,35 @@ class ListaPendiente extends DataClass implements Insertable<ListaPendiente> {
           other.id == this.id &&
           other.nombre == this.nombre &&
           other.nombreNormalizado == this.nombreNormalizado &&
-          other.createdAt == this.createdAt);
+          other.offBarcode == this.offBarcode &&
+          other.createdAt == this.createdAt &&
+          other.origen == this.origen);
 }
 
 class ListaPendientesCompanion extends UpdateCompanion<ListaPendiente> {
   final Value<String> id;
   final Value<String> nombre;
   final Value<String> nombreNormalizado;
+  final Value<String?> offBarcode;
   final Value<DateTime> createdAt;
+  final Value<String> origen;
   final Value<int> rowid;
   const ListaPendientesCompanion({
     this.id = const Value.absent(),
     this.nombre = const Value.absent(),
     this.nombreNormalizado = const Value.absent(),
+    this.offBarcode = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.origen = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ListaPendientesCompanion.insert({
     required String id,
     required String nombre,
     required String nombreNormalizado,
+    this.offBarcode = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.origen = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        nombre = Value(nombre),
@@ -976,14 +1103,18 @@ class ListaPendientesCompanion extends UpdateCompanion<ListaPendiente> {
     Expression<String>? id,
     Expression<String>? nombre,
     Expression<String>? nombreNormalizado,
+    Expression<String>? offBarcode,
     Expression<DateTime>? createdAt,
+    Expression<String>? origen,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (nombre != null) 'nombre': nombre,
       if (nombreNormalizado != null) 'nombre_normalizado': nombreNormalizado,
+      if (offBarcode != null) 'off_barcode': offBarcode,
       if (createdAt != null) 'created_at': createdAt,
+      if (origen != null) 'origen': origen,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -992,14 +1123,18 @@ class ListaPendientesCompanion extends UpdateCompanion<ListaPendiente> {
     Value<String>? id,
     Value<String>? nombre,
     Value<String>? nombreNormalizado,
+    Value<String?>? offBarcode,
     Value<DateTime>? createdAt,
+    Value<String>? origen,
     Value<int>? rowid,
   }) {
     return ListaPendientesCompanion(
       id: id ?? this.id,
       nombre: nombre ?? this.nombre,
       nombreNormalizado: nombreNormalizado ?? this.nombreNormalizado,
+      offBarcode: offBarcode ?? this.offBarcode,
       createdAt: createdAt ?? this.createdAt,
+      origen: origen ?? this.origen,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1016,8 +1151,14 @@ class ListaPendientesCompanion extends UpdateCompanion<ListaPendiente> {
     if (nombreNormalizado.present) {
       map['nombre_normalizado'] = Variable<String>(nombreNormalizado.value);
     }
+    if (offBarcode.present) {
+      map['off_barcode'] = Variable<String>(offBarcode.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (origen.present) {
+      map['origen'] = Variable<String>(origen.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1031,7 +1172,9 @@ class ListaPendientesCompanion extends UpdateCompanion<ListaPendiente> {
           ..write('id: $id, ')
           ..write('nombre: $nombre, ')
           ..write('nombreNormalizado: $nombreNormalizado, ')
+          ..write('offBarcode: $offBarcode, ')
           ..write('createdAt: $createdAt, ')
+          ..write('origen: $origen, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1352,6 +1495,7 @@ typedef $$DespensaItemsTableCreateCompanionBuilder =
       Value<String> unidad,
       Value<DateTime?> caducaEl,
       Value<DateTime> createdAt,
+      Value<String> origen,
       Value<int> rowid,
     });
 typedef $$DespensaItemsTableUpdateCompanionBuilder =
@@ -1362,6 +1506,7 @@ typedef $$DespensaItemsTableUpdateCompanionBuilder =
       Value<String> unidad,
       Value<DateTime?> caducaEl,
       Value<DateTime> createdAt,
+      Value<String> origen,
       Value<int> rowid,
     });
 
@@ -1425,6 +1570,11 @@ class $$DespensaItemsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get origen => $composableBuilder(
+    column: $table.origen,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$ProductosTableFilterComposer get productoId {
     final $$ProductosTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -1483,6 +1633,11 @@ class $$DespensaItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get origen => $composableBuilder(
+    column: $table.origen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ProductosTableOrderingComposer get productoId {
     final $$ProductosTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -1530,6 +1685,9 @@ class $$DespensaItemsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get origen =>
+      $composableBuilder(column: $table.origen, builder: (column) => column);
 
   $$ProductosTableAnnotationComposer get productoId {
     final $$ProductosTableAnnotationComposer composer = $composerBuilder(
@@ -1589,6 +1747,7 @@ class $$DespensaItemsTableTableManager
                 Value<String> unidad = const Value.absent(),
                 Value<DateTime?> caducaEl = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String> origen = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DespensaItemsCompanion(
                 id: id,
@@ -1597,6 +1756,7 @@ class $$DespensaItemsTableTableManager
                 unidad: unidad,
                 caducaEl: caducaEl,
                 createdAt: createdAt,
+                origen: origen,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1607,6 +1767,7 @@ class $$DespensaItemsTableTableManager
                 Value<String> unidad = const Value.absent(),
                 Value<DateTime?> caducaEl = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String> origen = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DespensaItemsCompanion.insert(
                 id: id,
@@ -1615,6 +1776,7 @@ class $$DespensaItemsTableTableManager
                 unidad: unidad,
                 caducaEl: caducaEl,
                 createdAt: createdAt,
+                origen: origen,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -1689,7 +1851,9 @@ typedef $$ListaPendientesTableCreateCompanionBuilder =
       required String id,
       required String nombre,
       required String nombreNormalizado,
+      Value<String?> offBarcode,
       Value<DateTime> createdAt,
+      Value<String> origen,
       Value<int> rowid,
     });
 typedef $$ListaPendientesTableUpdateCompanionBuilder =
@@ -1697,7 +1861,9 @@ typedef $$ListaPendientesTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> nombre,
       Value<String> nombreNormalizado,
+      Value<String?> offBarcode,
       Value<DateTime> createdAt,
+      Value<String> origen,
       Value<int> rowid,
     });
 
@@ -1725,8 +1891,18 @@ class $$ListaPendientesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get offBarcode => $composableBuilder(
+    column: $table.offBarcode,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origen => $composableBuilder(
+    column: $table.origen,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1755,8 +1931,18 @@ class $$ListaPendientesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get offBarcode => $composableBuilder(
+    column: $table.offBarcode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origen => $composableBuilder(
+    column: $table.origen,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -1781,8 +1967,16 @@ class $$ListaPendientesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get offBarcode => $composableBuilder(
+    column: $table.offBarcode,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get origen =>
+      $composableBuilder(column: $table.origen, builder: (column) => column);
 }
 
 class $$ListaPendientesTableTableManager
@@ -1825,13 +2019,17 @@ class $$ListaPendientesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> nombre = const Value.absent(),
                 Value<String> nombreNormalizado = const Value.absent(),
+                Value<String?> offBarcode = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String> origen = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ListaPendientesCompanion(
                 id: id,
                 nombre: nombre,
                 nombreNormalizado: nombreNormalizado,
+                offBarcode: offBarcode,
                 createdAt: createdAt,
+                origen: origen,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1839,13 +2037,17 @@ class $$ListaPendientesTableTableManager
                 required String id,
                 required String nombre,
                 required String nombreNormalizado,
+                Value<String?> offBarcode = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String> origen = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ListaPendientesCompanion.insert(
                 id: id,
                 nombre: nombre,
                 nombreNormalizado: nombreNormalizado,
+                offBarcode: offBarcode,
                 createdAt: createdAt,
+                origen: origen,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
