@@ -111,7 +111,7 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
   }
 
   String _normalizarNombre(String nombre) =>
-      nombre.trim().replaceAll(RegExp(r'\\s+'), ' ').toLowerCase();
+      nombre.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
 
   @override
   Future<void> actualizar(DespensaItem item) async {
