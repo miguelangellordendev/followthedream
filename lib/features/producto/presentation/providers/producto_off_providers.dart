@@ -20,7 +20,20 @@ final productoOffRepositorioProvider = Provider<ProductoOffRepositorio>((ref) {
 final productoOffBusquedaProvider =
     FutureProvider.autoDispose.family<List<ProductoOff>, String>((ref, consulta) {
   final repositorio = ref.watch(productoOffRepositorioProvider);
-  final codigo = RegExp(r'^\\d{8,14}$');
+  final codigo = RegExp(r'^\d{8,14});
+  if (codigo.hasMatch(consulta.trim())) {
+    return repositorio.obtenerPorCodigoBarras(consulta.trim()).then(
+          (producto) => producto == null ? <ProductoOff>[] : [producto],
+        );
+  }
+  return repositorio.buscar(consulta);
+});
+
+final productoOffDetalleProvider =
+    FutureProvider.autoDispose.family<ProductoOff?, String>((ref, barcode) {
+  return ref.watch(productoOffRepositorioProvider).obtenerPorCodigoBarras(barcode);
+});
+);
   if (codigo.hasMatch(consulta.trim())) {
     return repositorio.obtenerPorCodigoBarras(consulta.trim()).then(
           (producto) => producto == null ? <ProductoOff>[] : [producto],
