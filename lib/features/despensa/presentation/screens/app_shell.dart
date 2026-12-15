@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-
 import '../../../lista/presentation/screens/anadir_screen.dart';
 import '../../../lista/presentation/screens/lista_screen.dart';
 import 'despensa_screen.dart';
