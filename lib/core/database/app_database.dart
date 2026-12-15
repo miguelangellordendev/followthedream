@@ -61,6 +61,7 @@ class AppDatabase extends _$AppDatabase {
           await _crearIndicesUnicos();
         },
         onUpgrade: (m, from, to) async {
+          // Reintroducir migraciones reales antes de distribuir la app a otros usuarios.
           await customStatement('DROP TABLE IF EXISTS despensa_items');
           await customStatement('DROP TABLE IF EXISTS lista_pendientes');
           await customStatement('DROP TABLE IF EXISTS productos');
