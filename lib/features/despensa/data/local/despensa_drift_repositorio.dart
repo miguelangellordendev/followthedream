@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/domain/origen_producto.dart';
 import '../../../../core/database/app_database.dart'
     hide Producto, DespensaItem;
 import '../../../producto/domain/entities/producto.dart';
@@ -38,6 +39,7 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
         unidad: item.unidad,
         caducaEl: item.caducaEl,
         compradoEn: item.createdAt,
+        origen: OrigenProducto.fromStorage(item.origen),
       );
     }).toList();
   }
@@ -61,6 +63,13 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
               id: uuid.v4(),
               nombre: nombreFinal,
               offBarcode: barcode.isEmpty ? null : barcode,
+            ),
+            origen: OrigenProducto.openFoodFacts,
+          ),
+        ));
+  }
+
+  Future<void> anadirEnTransaccion
             ),
           ),
         ));
@@ -93,6 +102,7 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
             cantidad: Value(item.cantidad),
             unidad: Value(item.unidad),
             caducaEl: Value(item.caducaEl),
+            origen: Value(item.origen.valor),
           ),
         );
   }
