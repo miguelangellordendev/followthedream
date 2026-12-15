@@ -6,7 +6,7 @@ Este documento es la referencia funcional y técnica de FollowTheDream. Toda PR 
 
 - Aplicación móvil desarrollada con Flutter y Dart.
 - MVP centrado en la lista de la compra y la gestión de una despensa doméstica.
-- Integración con Open Food Facts: búsqueda, consulta por código de barras e incorporación local a Compra o Despensa.
+- Integración con Open Food Facts: búsqueda y consulta de productos, con incorporación local a Compra o Despensa.
 - Repositorio: [miguelangellordendev/followthedream](https://github.com/miguelangellordendev/followthedream).
 - Rama principal: `main`.
 
@@ -60,12 +60,13 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 
 ### Lista de la compra
 
-- `ListaPendientes` es una tabla Drift con `id`, `nombre`, `nombreNormalizado`, `offBarcode` opcional, `origen` y `createdAt` (`DateTime`). Los pendientes manuales se deduplican por nombre normalizado y los de productos con código por código de barras.
+- `ListaPendientes` es una tabla Drift con `id`, `nombre`, `nombreNormalizado`, `offBarcode` opcional, `origen` y `createdAt` (`DateTime`). Los pendientes manuales se deduplican por nombre normalizado y los de OFF por código de barras.
 - `ListaRepositorio` define el contrato de dominio y `ListaDriftRepositorio` encapsula las consultas y escrituras Drift.
 - Los pendientes no crean una ficha de catálogo hasta que se marcan como comprados.
-- Al marcar un pendiente como comprado, la creación/reutilización del producto, la inserción en despensa y el borrado del pendiente se ejecutan dentro de una única transacción SQLite. Se conserva el código de barras y el origen.
+- Los pendientes manuales no permiten duplicados por nombre normalizado. Los pendientes procedentes de OFF no permiten duplicados por código de barras; dos productos OFF distintos pueden compartir nombre sin confundirse.
+- Al marcar un pendiente como comprado, la creación/reutilización del producto, la inserción en despensa y el borrado del pendiente se ejecutan dentro de una única transacción SQLite. Si el pendiente procede de OFF, conserva su `offBarcode` al pasar a despensa.
 - La fecha de compra se guarda en `DespensaItems.createdAt`; no se añade una columna separada.
-- `origen` registra la vía de incorporación en cada pendiente o entrada de despensa. Los valores actuales son `manual`, `open_food_facts`, `escaneado` y `ticket`.
+- `origen` registra la vía de incorporación en cada pendiente o entrada de despensa, sin asociarla a la ficha compartida de catálogo. Los valores actuales son `manual`, `open_food_facts`, `escaneado` y `ticket`.
 
 ### Esquema SQLite durante el desarrollo
 
@@ -87,23 +88,24 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 - La navegación inferior tiene tres pestañas: «Compra», «Despensa» y «Añadir».
 - En «Compra» se añaden productos manualmente a «Pendientes» mediante el campo «¿Qué necesitas?». Cada tarjeta muestra una etiqueta discreta con el origen.
 - Cada pendiente puede marcarse como comprado; desaparece de pendientes y aparece en despensa.
-- «Despensa» muestra las entradas compradas, su fecha y una etiqueta discreta con el origen: «Manual», «Open Food Facts», «Escaneado» o «Ticket».
+- «Despensa» muestra las entradas compradas, su fecha y una etiqueta discreta con el origen: «Manual», «Open Food Facts» o «Ticket». La fecha se presenta como «Comprado hoy», «Comprado ayer» o fecha breve; se añade el año si es distinto del actual.
 - Se pueden eliminar entradas de despensa y pendientes.
 - En «Añadir», la opción manual vuelve a la lista de la compra.
 - «Buscar en Open Food Facts» permite buscar por texto o introducir un código de barras, consultar resultados con imagen/nombre/marca y abrir el detalle del producto.
 - El detalle muestra los datos disponibles: marca, cantidad, Nutri-Score, kcal por 100 g, alérgenos e ingredientes. Los campos ausentes permanecen vacíos y se comunican los estados de carga, error, sin resultados y producto sin datos.
 - La atribución de Open Food Facts, la licencia de base de datos ODbL 1.0.0 y la licencia de imágenes CC BY-SA 3.0 se muestran en las pantallas de búsqueda y detalle.
+- Desde el detalle de OFF se puede añadir un producto a Compra o directamente a Despensa. Se guarda localmente y se marca su origen como `open_food_facts`.
 - «Escanear código de barras» abre la cámara y valida códigos numéricos de 8 a 14 dígitos, cubriendo formatos de producto EAN/UPC habituales.
 - Tras escanear, se busca primero en el catálogo local y en los pendientes. Si no existe localmente, se consulta Open Food Facts.
 - Si OFF no tiene el producto o no dispone de datos, se permite introducir el nombre manualmente. El código escaneado se guarda junto al nombre y se reutiliza en futuras búsquedas locales.
-- Los productos incorporados desde el detalle de OFF mantienen origen `open_food_facts`; los completados manualmente tras escanear mantienen origen `escaneado`.
-- Las fichas locales guardan por ahora únicamente nombre y código de barras; no se persisten localmente los datos nutricionales de OFF.
+- Los productos completados manualmente tras escanear mantienen origen `escaneado`. Las fichas locales guardan por ahora únicamente nombre y código de barras; no se persisten localmente los datos nutricionales de OFF.
 - Compra, Despensa y Añadir permiten desplazamiento vertical cuando el contenido no cabe.
+- La interfaz usa tarjetas individuales, estados vacíos, animaciones y avisos de duplicado.
 - Los datos son locales a cada dispositivo. No hay cuentas ni sincronización.
 
 ## 6. Pruebas y validación
 
-Hay pruebas para el cliente OFF con `MockClient`, para la búsqueda local por código de barras y para los repositorios de Compra y Despensa: deduplicación, conservación del barcode al marcar como comprado, reutilización de fichas y persistencia del origen.
+Hay pruebas para el cliente OFF con `MockClient`, para la búsqueda local por código de barras y para los repositorios de Compra y Despensa: deduplicación, conservación del barcode al marcar como comprado, reutilización de fichas y persistencia del origen, incluido `ticket`.
 
 Siguen pendientes pruebas específicas para:
 - Atomicidad de la transición de pendiente a despensa.
@@ -150,6 +152,20 @@ El primer comando resuelve dependencias y actualiza `pubspec.lock`. El segundo r
 - La pestaña Despensa usa `Icons.kitchen_outlined` / `Icons.kitchen`.
 - No se ejecutaron `flutter test` ni `flutter analyze` desde el entorno remoto.
 
+### 2026-12-15 — PR #8: integración inicial Open Food Facts
+
+- Se incorpora `ProductoOff` y el contrato `ProductoOffRepositorio` en domain, junto con errores tipados para conexión, timeout, ausencia de resultados, producto sin datos y errores de API.
+- `ProductoOffHttpRepositorio` implementa las consultas con `http`, inyecta el cliente para pruebas y limita la respuesta mediante `fields`.
+- Para búsqueda de texto se usa Search-a-licious (`POST https://search.openfoodfacts.org/search`), ya que la documentación oficial indica que la búsqueda libre no está disponible en la API v2/v3 clásica y que el endpoint de texto antiguo es legacy.
+- Para consultar por código de barras se usa la API de productos v3.6 (`GET https://world.openfoodfacts.org/api/v3.6/product/{barcode}`).
+- Se configura un User-Agent identificativo. El correo está aislado en la constante `userAgent` y debe sustituirse por el correo real de contacto antes de publicar la app.
+- Se añade el permiso `android.permission.INTERNET` al manifiesto principal de Android para que las consultas también funcionen en compilaciones release (debug/profile ya lo declaraban).
+- La búsqueda requiere al menos 3 caracteres, aplica debounce en presentación y un intervalo mínimo de 6 segundos entre búsquedas; las consultas de producto se espacian 4 segundos y se cachean en memoria durante la sesión. No se implementan descargas masivas ni reintentos automáticos.
+- La pestaña Añadir incorpora «Buscar en Open Food Facts» y pantallas de resultados/detalle. La atribución OFF, ODbL 1.0.0 y CC BY-SA 3.0 para imágenes es visible en búsqueda y detalle.
+- Se añaden tests con `MockClient` para parseo, campos opcionales nulos, producto sin datos, fallo de red y búsqueda vacía; no realizan llamadas reales a OFF. La ejecución de tests y analyzer queda pendiente de validación local.
+- Se extraen el widget `AtribucionOff` a `presentation/widgets/atribucion_off.dart` y el patrón `productoOffCodigoBarrasPattern` a `domain/constants/producto_off_constants.dart`, reutilizándolos desde ambas pantallas y desde provider/repositorio para evitar duplicaciones.
+- No se guardan productos consultados en SQLite, no se modifica el esquema y no se añade cámara ni escáner.
+
 ### 2026-12-15 — PR #7: refactorización de repositorio, Drift y tema
 
 - Se añade `ListaRepositorio` en domain y `ListaDriftRepositorio` en data; el provider deja de acceder directamente a Drift.
@@ -164,18 +180,6 @@ El primer comando resuelve dependencias y actualiza `pubspec.lock`. El segundo r
 - El usuario probó la app en el emulador Android y dio por correcta la animación de eliminación. Se observó una desconexión de Flutter con el dispositivo (`Lost connection to device`) al dejar de estar visible/cerrar la app, sin errores de aplicación asociados en el log compartido.
 - No se implementan tests nuevos en esta PR, según el alcance acordado; no consta una ejecución de `flutter test` para esta PR.
 
-### 2026-12-15 — PR #8: integración inicial Open Food Facts
-
-- Se incorpora `ProductoOff` y el contrato `ProductoOffRepositorio` en domain, junto con errores tipados para conexión, timeout, ausencia de resultados, producto sin datos y errores de API.
-- `ProductoOffHttpRepositorio` implementa las consultas con `http`, inyecta el cliente para pruebas y limita la respuesta mediante `fields`.
-- Para búsqueda de texto se usa Search-a-licious (`POST https://search.openfoodfacts.org/search`), ya que la documentación oficial indica que la búsqueda libre no está disponible en la API v2/v3 clásica y que el endpoint de texto antiguo es legacy.
-- Para consultar por código de barras se usa la API de productos v3.6 (`GET https://world.openfoodfacts.org/api/v3.6/product/{barcode}`).
-- Se configura un User-Agent identificativo. El correo está aislado en la constante `userAgent` y debe sustituirse por el correo real de contacto antes de publicar la app.
-- Se añade el permiso `android.permission.INTERNET` al manifiesto principal de Android para que las consultas también funcionen en compilaciones release (debug/profile ya lo declaraban).
-- La búsqueda requiere al menos 3 caracteres, aplica debounce en presentación y un intervalo mínimo de 6 segundos entre búsquedas; las consultas de producto se espacian 4 segundos y se cachean en memoria durante la sesión. No se implementan descargas masivas ni reintentos automáticos.
-- La pestaña Añadir incorpora «Buscar en Open Food Facts» y pantallas de resultados/detalle. La atribución OFF, ODbL 1.0.0 y CC BY-SA 3.0 para imágenes es visible en búsqueda y detalle.
-- Se añaden tests con `MockClient` para parseo, campos opcionales nulos, producto sin datos, fallo de red y búsqueda vacía; no realizan llamadas reales a OFF.
-- Se extraen el widget `AtribucionOff` a `presentation/widgets/atribucion_off.dart` y el patrón `productoOffCodigoBarrasPattern` a `domain/constants/producto_off_constants.dart`, reutilizándolos desde ambas pantallas y desde provider/repositorio para evitar duplicaciones.
 
 ### 2026-12-15 — PR #9: añadir productos OFF a Compra y Despensa
 
@@ -184,6 +188,9 @@ El primer comando resuelve dependencias y actualiza `pubspec.lock`. El segundo r
 - `OrigenProducto` registra `manual`, `open_food_facts` o `ticket` en cada pendiente y entrada de despensa. El origen se conserva al pasar de Compra a Despensa.
 - La lista muestra primero los productos añadidos más recientemente.
 - El esquema final es la versión `6`. Durante el desarrollo, `onUpgrade` reinicia las tres tablas; antes de distribuir la app hay que sustituirlo por migraciones probadas que preserven los datos.
+- Se añaden pruebas para deduplicación, conservación del barcode, reutilización de fichas y persistencia del origen.
+
+
 
 ### 2026-12-15 — PR #10: escáner de códigos de barras
 
