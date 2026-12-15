@@ -186,5 +186,6 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 - Añadir directamente a Despensa reutiliza la ficha por barcode o crea una nueva, y siempre crea una entrada de cantidad `1 ud`.
 - Al marcar como comprado un pendiente OFF, se conserva el barcode en la ficha de producto. Las operaciones de escritura se realizan en transacciones.
 - El detalle OFF incorpora «Añadir a la lista» y «Añadir a la despensa», con confirmación mediante snackbar. La lista y la despensa actualizan su estado Riverpod al completar la operación.
+- Se añaden pruebas de repositorio para deduplicación por barcode/nombre, conservación del barcode al marcar como comprado y reutilización de ficha con nuevas entradas de despensa.
 - Regenerar el código de Drift después de modificar las tablas: `dart run build_runner build --delete-conflicting-outputs`.
 - La migración conserva los pendientes existentes y los datos de productos/despensa. No se elimina información del usuario.
