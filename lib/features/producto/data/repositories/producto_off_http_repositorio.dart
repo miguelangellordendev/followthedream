@@ -28,8 +28,6 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
     'ingredients_text',
   ];
 
-  static final RegExp _barcodePattern = RegExp(r'^\d{8,14}$');
-
   final http.Client _client;
   final Uri _searchUri;
   final Uri _productsUri;
