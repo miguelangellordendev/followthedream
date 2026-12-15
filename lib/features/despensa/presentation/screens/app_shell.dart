@@ -30,8 +30,8 @@ class _AppShellState extends State<AppShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _indice,
         onDestinationSelected: (index) => setState(() => _indice = index),
-        backgroundColor: const AppColors.navigationBackground,
-        indicatorColor: const AppColors.successIndicator,
+        backgroundColor: AppColors.navigationBackground,
+        indicatorColor: AppColors.successIndicator,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.shopping_cart_outlined),
