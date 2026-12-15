@@ -146,7 +146,7 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 - La pestaña Despensa usa `Icons.kitchen_outlined` / `Icons.kitchen`.
 - No se ejecutaron `flutter test` ni `flutter analyze` desde el entorno remoto.
 
-### 2026-12-15 — Integración inicial Open Food Facts (rama feature/open-food-facts)
+### 2026-12-15 — PR #8: integración inicial Open Food Facts
 
 - Se incorpora `ProductoOff` y el contrato `ProductoOffRepositorio` en domain, junto con errores tipados para conexión, timeout, ausencia de resultados, producto sin datos y errores de API.
 - `ProductoOffHttpRepositorio` implementa las consultas con `http`, inyecta el cliente para pruebas y limita la respuesta mediante `fields`.
