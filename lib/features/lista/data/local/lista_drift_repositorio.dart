@@ -32,19 +32,21 @@ class ListaDriftRepositorio implements ListaRepositorio {
     final limpio = nombre.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (limpio.isEmpty) return false;
 
-    final duplicado = await (_db.select(_db.listaPendientes)
-          ..where((pendiente) =>
-              pendiente.nombre.lower().equals(limpio.toLowerCase())))
-        .getSingleOrNull();
-    if (duplicado != null) return false;
+    return _db.transaction(() async {
+      final duplicado = await (_db.select(_db.listaPendientes)
+            ..where((pendiente) =>
+                pendiente.nombre.lower().equals(limpio.toLowerCase())))
+          .getSingleOrNull();
+      if (duplicado != null) return false;
 
-    await _db.into(_db.listaPendientes).insert(
-          ListaPendientesCompanion.insert(
-            id: const Uuid().v4(),
-            nombre: limpio,
-          ),
-        );
-    return true;
+      await _db.into(_db.listaPendientes).insert(
+            ListaPendientesCompanion.insert(
+              id: const Uuid().v4(),
+              nombre: limpio,
+            ),
+          );
+      return true;
+    });
   }
 
   @override
