@@ -1,1 +1,1 @@
-final RegExp productoOffCodigoBarrasPattern = RegExp(r'^\\d{8,14}$');
+final RegExp productoOffCodigoBarrasPattern = RegExp(r'^\d{8,14}$');
