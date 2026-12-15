@@ -6,7 +6,7 @@ Este documento es la referencia funcional y técnica de FollowTheDream. Toda PR 
 
 - Aplicación móvil desarrollada con Flutter y Dart.
 - MVP centrado en la lista de la compra y la gestión de una despensa doméstica.
-- Integración de consulta con Open Food Facts: búsqueda de productos por texto y consulta por código de barras. No se guardan sus resultados en la base local.
+- Integración con Open Food Facts: búsqueda y consulta de productos, con incorporación local explícita a Compra o Despensa.
 - Repositorio: [miguelangellordendev/followthedream](https://github.com/miguelangellordendev/followthedream).
 - Rama principal: `main`.
 
@@ -43,7 +43,7 @@ Los colores compartidos se centralizan en `lib/core/theme/app_colors.dart` y el 
 ### Producto y entrada de despensa
 
 - `Productos` es el catálogo de productos identificables.
-- `DespensaItems` representa cada entrada concreta que el usuario añade a su despensa.
+- `DespensaItems` representa cada entrada concreta que el usuario añade a su despensa e incluye el origen de esa incorporación.
 - Cada `DespensaItem` referencia un `Producto` mediante `productoId`.
 - Varias entradas pueden apuntar al mismo producto.
 - Eliminar una entrada elimina solo el registro de `DespensaItems`, no la ficha de catálogo ni otras entradas.
@@ -59,20 +59,22 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 
 ### Lista de la compra
 
-- `ListaPendientes` es una tabla Drift con `id`, `nombre`, `nombreNormalizado`, `offBarcode` opcional y `createdAt` tipado como `DateTime`. `nombreNormalizado` almacena el nombre recortado, con espacios compactados y en minúsculas. Los duplicados manuales se controlan por nombre normalizado y los productos OFF por código de barras, mediante índices únicos parciales separados.
+- `ListaPendientes` es una tabla Drift con `id`, `nombre`, `nombreNormalizado`, `offBarcode` opcional, `origen` y `createdAt` tipado como `DateTime`. `nombreNormalizado` almacena el nombre recortado, con espacios compactados y en minúsculas. Los duplicados manuales se controlan por nombre normalizado y los productos OFF por código de barras, mediante índices únicos parciales separados.
 - `ListaRepositorio` define el contrato de dominio y `ListaDriftRepositorio` encapsula las consultas y escrituras Drift.
 - Los pendientes no crean una ficha de catálogo hasta que se marcan como comprados.
 - Los pendientes manuales no permiten duplicados por nombre normalizado. Los pendientes procedentes de OFF no permiten duplicados por código de barras; dos productos OFF distintos pueden compartir nombre sin confundirse.
 - Al marcar un pendiente como comprado, la creación/reutilización del producto, la inserción en despensa y el borrado del pendiente se ejecutan dentro de una única transacción SQLite. Si el pendiente procede de OFF, conserva su `offBarcode` al pasar a despensa.
 - La fecha de compra se guarda en `DespensaItems.createdAt`; no se añade una columna separada.
+- `origen` registra la vía de incorporación en cada pendiente o entrada de despensa, sin asociarla a la ficha compartida de catálogo. Los valores actuales son `manual`, `open_food_facts` y `ticket`.
 
 ### Versionado y migraciones SQLite
 
-- La versión actual del esquema en esta rama es `4`.
+- La versión actual del esquema en esta rama es `5`.
 - `Productos`, `DespensaItems` y `ListaPendientes` están declaradas como tablas Drift. Los índices únicos parciales se crean en la estrategia de migración para permitir múltiples valores `NULL` y aplicar unicidad solo a los códigos presentes.
 - La versión 2 introdujo originalmente `lista_pendientes` como tabla auxiliar con `created_at` de tipo texto.
 - La migración a versión 3 elimina esa tabla auxiliar antigua y la crea de nuevo mediante Drift, con fecha `DateTime`. Se conservan las tablas y los datos de despensa.
 - La migración de versión 3 a 4 reconstruye `lista_pendientes` conservando todos sus registros, añade `offBarcode` nullable y elimina la unicidad global anterior de `nombreNormalizado`. Crea índices únicos parciales para `offBarcode` no nulo y para `nombreNormalizado` cuando `offBarcode` es nulo. También crea un índice único parcial sobre `productos.offBarcode`.
+- La migración de versión 4 a 5 añade `origen` a `lista_pendientes` y `despensa_items`, asignando `manual` a todos los registros existentes.
 - Esta migración descarta los pendientes existentes de la tabla auxiliar v2. Es aceptable en la fase actual de desarrollo del MVP; no se implementa compatibilidad histórica ni conversión de esos datos de prueba.
 - Las instalaciones nuevas crean las tres tablas mediante `createAll()`.
 
@@ -87,15 +89,15 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 
 - La aplicación abre inicialmente «Lista de la compra».
 - La navegación inferior tiene tres pestañas: «Compra», «Despensa» y «Añadir».
-- En «Compra» se añaden productos manualmente a «Pendientes» mediante el campo «¿Qué necesitas?».
+- En «Compra» se añaden productos manualmente a «Pendientes» mediante el campo «¿Qué necesitas?». Cada tarjeta muestra una etiqueta discreta con el origen.
 - Cada pendiente puede marcarse como comprado; desaparece de pendientes y aparece en despensa.
-- «Despensa» muestra las entradas compradas y su fecha: «Comprado hoy», «Comprado ayer» o fecha breve. Se añade el año si es distinto del actual.
+- «Despensa» muestra las entradas compradas, su fecha y una etiqueta discreta con el origen: «Manual», «Open Food Facts» o «Ticket». La fecha se presenta como «Comprado hoy», «Comprado ayer» o fecha breve; se añade el año si es distinto del actual.
 - Se pueden eliminar entradas de despensa y pendientes.
 - En «Añadir», la opción manual vuelve a la lista de la compra.
 - «Buscar en Open Food Facts» permite buscar por texto o introducir un código de barras, consultar resultados con imagen/nombre/marca y abrir el detalle del producto.
 - El detalle muestra los datos disponibles: marca, cantidad, Nutri-Score, kcal por 100 g, alérgenos e ingredientes. Los campos ausentes permanecen vacíos y se comunican los estados de carga, error, sin resultados y producto sin datos.
 - La atribución de Open Food Facts, la licencia de base de datos ODbL 1.0.0 y la licencia de imágenes CC BY-SA 3.0 se muestran en las pantallas de búsqueda y detalle.
-- Las consultas son de solo lectura y no se guardan en Drift. No se modifica el esquema ni se incorpora cámara o escáner; fotografiar producto, escanear código desde cámara y escanear ticket siguen fuera de alcance.
+- Las consultas a OFF siguen siendo de solo lectura. Cuando el usuario decide añadir un producto desde su detalle, se guarda localmente en Compra o Despensa y se marca su origen como `open_food_facts`. No se incorpora cámara, escáner de producto ni lectura de tickets; el origen `ticket` queda preparado para una futura integración.
 - Compra, Despensa y Añadir permiten desplazamiento vertical cuando el contenido no cabe.
 - La interfaz usa tarjetas individuales, estados vacíos, animaciones y avisos de duplicado.
 - Los datos son locales a cada dispositivo. No hay cuentas ni sincronización.
@@ -189,3 +191,13 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 - Se añaden pruebas de repositorio para deduplicación por barcode/nombre, conservación del barcode al marcar como comprado y reutilización de ficha con nuevas entradas de despensa.
 - Regenerar el código de Drift después de modificar las tablas: `dart run build_runner build --delete-conflicting-outputs`.
 - La migración conserva los pendientes existentes y los datos de productos/despensa. No se elimina información del usuario.
+
+
+### 2026-12-15 — Origen de incorporación de productos
+
+- Se añade el enum compartido `OrigenProducto` con los valores `manual`, `open_food_facts` y `ticket`.
+- El origen se guarda en cada `ListaPendiente` y cada `DespensaItem`, no en la ficha `Producto`, para conservar la procedencia de cada alta aunque se reutilice el mismo producto del catálogo.
+- La transición de Compra a Despensa conserva el origen original.
+- Las tarjetas de Compra y Despensa muestran una etiqueta compacta y compartida: «Manual», «Open Food Facts» o «Ticket».
+- Se incrementa el esquema de Drift de 4 a 5. La migración añade las columnas con valor predeterminado `manual`, sin modificar ni eliminar los registros existentes.
+- El origen `ticket` queda modelado y visible, pero la lectura/importación de tickets no forma parte de esta entrega.
