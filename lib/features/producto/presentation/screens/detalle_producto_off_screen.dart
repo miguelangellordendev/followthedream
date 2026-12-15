@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../despensa/presentation/providers/despensa_providers.dart';
+import '../../../lista/presentation/providers/lista_providers.dart';
 import '../../domain/entities/producto_off.dart';
 import '../../domain/exceptions/producto_off_exception.dart';
 import '../providers/producto_off_providers.dart';
@@ -40,20 +42,53 @@ class DetalleProductoOffScreen extends ConsumerWidget {
   }
 }
 
-class _ContenidoDetalle extends StatelessWidget {
+class _ContenidoDetalle extends ConsumerWidget {
   final ProductoOff producto;
 
   const _ContenidoDetalle({required this.producto});
 
+  void _mostrarMensaje(BuildContext context, String mensaje) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(mensaje),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.primaryDark,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        ),
+      );
+  }
+
+  Future<void> _anadirALista(BuildContext context, WidgetRef ref) async {
+    final anadido = await ref
+        .read(listaPendienteProvider.notifier)
+        .anadirDesdeOff(producto);
+    if (!context.mounted) return;
+    _mostrarMensaje(
+      context,
+      anadido ? 'Añadido a la lista de la compra' : 'Ya está en tu lista',
+    );
+  }
+
+  Future<void> _anadirADespensa(BuildContext context, WidgetRef ref) async {
+    await ref.read(despensaProvider.notifier).anadirDesdeOff(producto);
+    if (!context.mounted) return;
+    _mostrarMensaje(context, 'Añadido a la despensa');
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final datos = <(String, String)>[
       if (producto.marca != null) ('Marca', producto.marca!),
       if (producto.cantidad != null) ('Cantidad', producto.cantidad!),
       if (producto.nutriscore != null)
         ('Nutri-Score', producto.nutriscore!.toUpperCase()),
       if (producto.kcalPor100g != null)
-        ('Energía', '${producto.kcalPor100g!.toStringAsFixed(0)} kcal / 100 g'),
+        ('Energía', '\${producto.kcalPor100g!.toStringAsFixed(0)} kcal / 100 g'),
       if (producto.alergenos != null) ('Alérgenos', producto.alergenos!),
       if (producto.ingredientes != null)
         ('Ingredientes', producto.ingredientes!),
@@ -102,6 +137,34 @@ class _ContenidoDetalle extends StatelessWidget {
         const SizedBox(height: 16),
         ...datos.map(
           (dato) => _FilaDato(titulo: dato.$1, valor: dato.$2),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: () => _anadirALista(context, ref),
+          icon: const Icon(Icons.add_shopping_cart),
+          label: const Text('Añadir a la lista'),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(52),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () => _anadirADespensa(context, ref),
+          icon: const Icon(Icons.kitchen_outlined),
+          label: const Text('Añadir a la despensa'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.primaryDark,
+            side: const BorderSide(color: AppColors.border),
+            minimumSize: const Size.fromHeight(52),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
         ),
         const SizedBox(height: 16),
       ],
@@ -193,4 +256,3 @@ class _EstadoDetalleError extends StatelessWidget {
     );
   }
 }
-
