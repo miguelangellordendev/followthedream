@@ -56,7 +56,7 @@ class _OpcionDestacada extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const AppColors.primary,
+      color: AppColors.primary,
       borderRadius: BorderRadius.circular(26),
       child: InkWell(
         onTap: onTap,
@@ -101,7 +101,7 @@ class _OpcionDestacada extends StatelessWidget {
               Text(
                 'Añadir manualmente',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: const AppColors.onPrimary,
+                      color: AppColors.onPrimary,
                       fontWeight: FontWeight.w600,
                     ),
               ),
@@ -139,8 +139,8 @@ class _OpcionAnadir extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
       decoration: BoxDecoration(
-        color: const AppColors.surface,
-        border: Border.all(color: const AppColors.border),
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -149,10 +149,10 @@ class _OpcionAnadir extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: const AppColors.beige,
+              color: AppColors.beige,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(icon, color: const AppColors.muted, size: 23),
+            child: Icon(icon, color: AppColors.muted, size: 23),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -183,7 +183,7 @@ class _OpcionAnadir extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
             decoration: BoxDecoration(
-              color: const AppColors.beige,
+              color: AppColors.beige,
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
