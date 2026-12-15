@@ -33,16 +33,3 @@ final productoOffDetalleProvider =
     FutureProvider.autoDispose.family<ProductoOff?, String>((ref, barcode) {
   return ref.watch(productoOffRepositorioProvider).obtenerPorCodigoBarras(barcode);
 });
-);
-  if (codigo.hasMatch(consulta.trim())) {
-    return repositorio.obtenerPorCodigoBarras(consulta.trim()).then(
-          (producto) => producto == null ? <ProductoOff>[] : [producto],
-        );
-  }
-  return repositorio.buscar(consulta);
-});
-
-final productoOffDetalleProvider =
-    FutureProvider.autoDispose.family<ProductoOff?, String>((ref, barcode) {
-  return ref.watch(productoOffRepositorioProvider).obtenerPorCodigoBarras(barcode);
-});
