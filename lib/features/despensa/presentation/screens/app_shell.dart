@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
 import '../../../lista/presentation/screens/anadir_screen.dart';
 import '../../../lista/presentation/screens/lista_screen.dart';
 import 'despensa_screen.dart';
@@ -29,8 +31,8 @@ class _AppShellState extends State<AppShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _indice,
         onDestinationSelected: (index) => setState(() => _indice = index),
-        backgroundColor: const Color(0xFFF9F6EF),
-        indicatorColor: const Color(0xFFDCE8D9),
+        backgroundColor: const AppColors.navigationBackground,
+        indicatorColor: const AppColors.successIndicator,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.shopping_cart_outlined),
