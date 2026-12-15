@@ -33,7 +33,7 @@ class _BuscarProductoOffScreenState
   void _alCambiarTexto(String texto) {
     _debounce?.cancel();
     final consulta = texto.trim();
-    final esCodigo = RegExp(r'^\d{8,14}).hasMatch(consulta);
+    final esCodigo = RegExp(r'^\d{8,14}$').hasMatch(consulta);
     if (consulta.length < 3 && !esCodigo) {
       setState(() => _consulta = '');
       return;
