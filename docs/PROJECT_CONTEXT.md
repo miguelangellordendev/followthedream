@@ -93,7 +93,7 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 - «Buscar en Open Food Facts» permite buscar por texto o introducir un código de barras, consultar resultados con imagen/nombre/marca y abrir el detalle del producto.
 - El detalle muestra los datos disponibles: marca, cantidad, Nutri-Score, kcal por 100 g, alérgenos e ingredientes. Los campos ausentes permanecen vacíos y se comunican los estados de carga, error, sin resultados y producto sin datos.
 - La atribución de Open Food Facts, la licencia de base de datos ODbL 1.0.0 y la licencia de imágenes CC BY-SA 3.0 se muestran en las pantallas de búsqueda y detalle.
-- «Escanear código de barras» abre la cámara y acepta códigos EAN-13, EAN-8, UPC-A y UPC-E (validación de 8 a 14 dígitos).
+- «Escanear código de barras» abre la cámara y valida códigos numéricos de 8 a 14 dígitos, cubriendo formatos de producto EAN/UPC habituales.
 - Tras escanear, se busca primero en el catálogo local y en los pendientes. Si no existe localmente, se consulta Open Food Facts.
 - Si OFF no tiene el producto o no dispone de datos, se permite introducir el nombre manualmente. El código escaneado se guarda junto al nombre y se reutiliza en futuras búsquedas locales.
 - Los productos incorporados desde el detalle de OFF mantienen origen `open_food_facts`; los completados manualmente tras escanear mantienen origen `escaneado`.
@@ -103,7 +103,7 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 
 ## 6. Pruebas y validación
 
-Hay pruebas para el cliente OFF con `MockClient` y para los repositorios de Compra y Despensa: deduplicación, conservación del barcode al marcar como comprado, reutilización de fichas y persistencia del origen.
+Hay pruebas para el cliente OFF con `MockClient`, para la búsqueda local por código de barras y para los repositorios de Compra y Despensa: deduplicación, conservación del barcode al marcar como comprado, reutilización de fichas y persistencia del origen.
 
 Siguen pendientes pruebas específicas para:
 - Atomicidad de la transición de pendiente a despensa.
