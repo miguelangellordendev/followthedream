@@ -21,9 +21,13 @@ class DespensaMemoriaRepositorio implements DespensaRepositorio {
     final nombreFinal = nombre == null || nombre.isEmpty
         ? 'Producto sin nombre ($barcode)'
         : nombre;
-    final existente = _items
-        .where((item) => item.producto.offBarcode == barcode)
-        .firstOrNull;
+    DespensaItem? existente;
+    for (final item in _items) {
+      if (barcode.isNotEmpty && item.producto.offBarcode == barcode) {
+        existente = item;
+        break;
+      }
+    }
     final producto = existente?.producto ??
         Producto(
           id: const Uuid().v4(),
