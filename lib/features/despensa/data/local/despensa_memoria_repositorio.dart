@@ -1,3 +1,7 @@
+import 'package:uuid/uuid.dart';
+
+import '../../../producto/domain/entities/producto.dart';
+import '../../../producto/domain/entities/producto_off.dart';
 import '../../domain/entities/despensa_item.dart';
 import '../../domain/repositories/despensa_repositorio.dart';
 
@@ -9,6 +13,31 @@ class DespensaMemoriaRepositorio implements DespensaRepositorio {
 
   @override
   Future<void> anadir(DespensaItem item) async => _items.add(item);
+
+  @override
+  Future<void> anadirDesdeOff(ProductoOff productoOff) async {
+    final barcode = productoOff.barcode.trim();
+    final nombre = productoOff.nombre?.trim();
+    final nombreFinal = nombre == null || nombre.isEmpty
+        ? 'Producto sin nombre ($barcode)'
+        : nombre;
+    final existente = _items
+        .where((item) => item.producto.offBarcode == barcode)
+        .firstOrNull;
+    final producto = existente?.producto ??
+        Producto(
+          id: const Uuid().v4(),
+          nombre: nombreFinal,
+          offBarcode: barcode.isEmpty ? null : barcode,
+        );
+
+    _items.add(
+      DespensaItem(
+        id: const Uuid().v4(),
+        producto: producto,
+      ),
+    );
+  }
 
   @override
   Future<void> actualizar(DespensaItem item) async {
