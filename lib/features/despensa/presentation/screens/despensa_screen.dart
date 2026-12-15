@@ -66,7 +66,7 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
                   'En casa',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: const AppColors.muted,
+                        color: AppColors.muted,
                       ),
                 ),
                 const Spacer(),
@@ -111,9 +111,9 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
                                     constraints: const BoxConstraints(minHeight: 66),
                                     padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
                                     decoration: BoxDecoration(
-                                      color: const AppColors.surface,
+                                      color: AppColors.surface,
                                       border: Border.all(
-                                        color: const AppColors.border,
+                                        color: AppColors.border,
                                       ),
                                       borderRadius: BorderRadius.circular(18),
                                     ),
@@ -124,7 +124,7 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
                                           height: 44,
                                           alignment: Alignment.center,
                                           decoration: BoxDecoration(
-                                            color: const AppColors.successBackground,
+                                            color: AppColors.successBackground,
                                             borderRadius: BorderRadius.circular(14),
                                           ),
                                           child: Text(
@@ -216,7 +216,7 @@ class _EstadoVacioDespensa extends StatelessWidget {
               'La despensa está vacía',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: const AppColors.primaryDark,
+                    color: AppColors.primaryDark,
                   ),
             ),
             const SizedBox(height: 6),
