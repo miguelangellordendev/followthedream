@@ -38,18 +38,7 @@ class _EscanearProductoScreenState extends State<EscanearProductoScreen> {
       appBar: AppBar(title: const Text('Escanear producto')),
       body: Stack(
         children: [
-          MobileScanner(
-            controller: MobileScannerController(
-              detectionSpeed: DetectionSpeed.noDuplicates,
-              formats: const [
-                BarcodeFormat.ean13,
-                BarcodeFormat.ean8,
-                BarcodeFormat.upcA,
-                BarcodeFormat.upcE,
-              ],
-            ),
-            onDetect: _alDetectar,
-          ),
+          MobileScanner(onDetect: _alDetectar),
           Positioned(
             left: 24,
             right: 24,
