@@ -170,6 +170,7 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                           final completando = _completando.contains(item.id);
                           final eliminando = _eliminando.contains(item.id);
                           return AnimatedSize(
+                            key: ValueKey(item.id),
                             duration: const Duration(milliseconds: 300),
                             curve: Curves.ease,
                             alignment: Alignment.topCenter,
