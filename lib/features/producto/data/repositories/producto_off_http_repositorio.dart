@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../../domain/entities/producto_off.dart';
+import '../../domain/constants/producto_off_constants.dart';
 import '../../domain/exceptions/producto_off_exception.dart';
 import '../../domain/repositories/producto_off_repositorio.dart';
 
@@ -109,7 +110,7 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
       }
       return almacenado;
     }
-    if (!_barcodePattern.hasMatch(codigo)) {
+    if (!productoOffCodigoBarrasPattern.hasMatch(codigo)) {
       throw const ProductoOffApiException(
         'El código de barras debe tener entre 8 y 14 dígitos.',
       );
