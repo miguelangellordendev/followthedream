@@ -6,7 +6,7 @@ Este documento es la referencia funcional y técnica de FollowTheDream. Toda PR 
 
 - Aplicación móvil desarrollada con Flutter y Dart.
 - MVP centrado en la lista de la compra y la gestión de una despensa doméstica.
-- Integración de consulta con Open Food Facts: búsqueda de productos por texto y consulta por código de barras. No se guardan sus resultados en la base local.
+- Integración con Open Food Facts: búsqueda y consulta de productos, con incorporación local a Compra o Despensa.
 - Repositorio: [miguelangellordendev/followthedream](https://github.com/miguelangellordendev/followthedream).
 - Rama principal: `main`.
 
@@ -43,14 +43,14 @@ Los colores compartidos se centralizan en `lib/core/theme/app_colors.dart` y el 
 ### Producto y entrada de despensa
 
 - `Productos` es el catálogo de productos identificables.
-- `DespensaItems` representa cada entrada concreta que el usuario añade a su despensa.
+- `DespensaItems` representa cada entrada concreta que el usuario añade a su despensa e incluye el origen de incorporación.
 - Cada `DespensaItem` referencia un `Producto` mediante `productoId`.
 - Varias entradas pueden apuntar al mismo producto.
 - Eliminar una entrada elimina solo el registro de `DespensaItems`, no la ficha de catálogo ni otras entradas.
 
 ### Identidad de producto
 
-1. Si existe código de barras, se reutiliza el producto de catálogo con ese mismo `offBarcode`.
+1. Si existe código de barras, se reutiliza el producto de catálogo con ese mismo `offBarcode`; la base de datos impide códigos repetidos mediante un índice único parcial (solo valores no nulos).
 2. Si no existe código, se buscan productos manuales (sin `offBarcode`) por nombre normalizado: se recortan los extremos, se reducen secuencias de espacios y se compara sin distinguir mayúsculas/minúsculas.
 3. Si no hay coincidencia, se crea una ficha nueva.
 4. Cada alta en despensa crea una nueva entrada con su propio ID.
@@ -59,21 +59,20 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 
 ### Lista de la compra
 
-- `ListaPendientes` es una tabla Drift con `id`, `nombre`, `nombreNormalizado` y `createdAt` tipado como `DateTime`. `nombreNormalizado` almacena el nombre recortado, con espacios compactados y en minúsculas, y tiene una restricción única para evitar duplicados sin descargar todos los nombres.
+- `ListaPendientes` es una tabla Drift con `id`, `nombre`, `nombreNormalizado`, `offBarcode` opcional, `origen` y `createdAt` (`DateTime`). Los pendientes manuales se deduplican por nombre normalizado y los de OFF por código de barras.
 - `ListaRepositorio` define el contrato de dominio y `ListaDriftRepositorio` encapsula las consultas y escrituras Drift.
 - Los pendientes no crean una ficha de catálogo hasta que se marcan como comprados.
-- Los nombres se normalizan al añadir y no se permiten duplicados ignorando mayúsculas/minúsculas.
-- Al marcar un pendiente como comprado, la creación/reutilización del producto, la inserción en despensa y el borrado del pendiente se ejecutan dentro de una única transacción SQLite.
+- Los pendientes manuales no permiten duplicados por nombre normalizado. Los pendientes procedentes de OFF no permiten duplicados por código de barras; dos productos OFF distintos pueden compartir nombre sin confundirse.
+- Al marcar un pendiente como comprado, la creación/reutilización del producto, la inserción en despensa y el borrado del pendiente se ejecutan dentro de una única transacción SQLite. Si el pendiente procede de OFF, conserva su `offBarcode` al pasar a despensa.
 - La fecha de compra se guarda en `DespensaItems.createdAt`; no se añade una columna separada.
+- `origen` registra la vía de incorporación en cada pendiente o entrada de despensa, sin asociarla a la ficha compartida de catálogo. Los valores actuales son `manual`, `open_food_facts` y `ticket`.
 
-### Versionado y migraciones SQLite
+### Esquema SQLite durante el desarrollo
 
-- La versión actual del esquema en esta rama es `3`.
-- `Productos`, `DespensaItems` y `ListaPendientes` están declaradas como tablas Drift; no se mantiene ninguna tabla funcional creada mediante SQL manual.
-- La versión 2 introdujo originalmente `lista_pendientes` como tabla auxiliar con `created_at` de tipo texto.
-- La migración a versión 3 elimina esa tabla auxiliar antigua y la crea de nuevo mediante Drift, con fecha `DateTime`. Se conservan las tablas y los datos de despensa.
-- Esta migración descarta los pendientes existentes de la tabla auxiliar v2. Es aceptable en la fase actual de desarrollo del MVP; no se implementa compatibilidad histórica ni conversión de esos datos de prueba.
-- Las instalaciones nuevas crean las tres tablas mediante `createAll()`.
+- La versión actual es `6`.
+- Las tres tablas (`Productos`, `DespensaItems` y `ListaPendientes`) están declaradas en Drift; los índices únicos parciales se crean al instalar y al recrear el esquema.
+- Durante el desarrollo, `onUpgrade` elimina las tres tablas y las crea de nuevo. No se mantienen migraciones históricas y una actualización de esquema pierde los datos locales.
+- Esta estrategia solo es válida para desarrollo local. Antes de distribuir una beta externa o una release pública, hay que implementar y probar migraciones que preserven los datos.
 
 ### Datos de demostración
 
@@ -86,27 +85,28 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 
 - La aplicación abre inicialmente «Lista de la compra».
 - La navegación inferior tiene tres pestañas: «Compra», «Despensa» y «Añadir».
-- En «Compra» se añaden productos manualmente a «Pendientes» mediante el campo «¿Qué necesitas?».
+- En «Compra» se añaden productos manualmente a «Pendientes» mediante el campo «¿Qué necesitas?». Cada tarjeta muestra una etiqueta discreta con el origen.
 - Cada pendiente puede marcarse como comprado; desaparece de pendientes y aparece en despensa.
-- «Despensa» muestra las entradas compradas y su fecha: «Comprado hoy», «Comprado ayer» o fecha breve. Se añade el año si es distinto del actual.
+- «Despensa» muestra las entradas compradas, su fecha y una etiqueta discreta con el origen: «Manual», «Open Food Facts» o «Ticket». La fecha se presenta como «Comprado hoy», «Comprado ayer» o fecha breve; se añade el año si es distinto del actual.
 - Se pueden eliminar entradas de despensa y pendientes.
 - En «Añadir», la opción manual vuelve a la lista de la compra.
 - «Buscar en Open Food Facts» permite buscar por texto o introducir un código de barras, consultar resultados con imagen/nombre/marca y abrir el detalle del producto.
 - El detalle muestra los datos disponibles: marca, cantidad, Nutri-Score, kcal por 100 g, alérgenos e ingredientes. Los campos ausentes permanecen vacíos y se comunican los estados de carga, error, sin resultados y producto sin datos.
 - La atribución de Open Food Facts, la licencia de base de datos ODbL 1.0.0 y la licencia de imágenes CC BY-SA 3.0 se muestran en las pantallas de búsqueda y detalle.
-- Las consultas son de solo lectura y no se guardan en Drift. No se modifica el esquema ni se incorpora cámara o escáner; fotografiar producto, escanear código desde cámara y escanear ticket siguen fuera de alcance.
+- Desde el detalle de OFF se puede añadir un producto a Compra o directamente a Despensa. Se guarda localmente y se marca su origen como `open_food_facts`. No se incorpora cámara, escáner de producto ni lectura de tickets.
 - Compra, Despensa y Añadir permiten desplazamiento vertical cuando el contenido no cabe.
 - La interfaz usa tarjetas individuales, estados vacíos, animaciones y avisos de duplicado.
 - Los datos son locales a cada dispositivo. No hay cuentas ni sincronización.
 
 ## 6. Pruebas y validación
 
-La PR de la lista añadió pruebas para persistencia/deduplicación de pendientes y transición a despensa. La integración OFF añade pruebas unitarias con `http/testing.dart` y `MockClient`, sin red real, para parseo, campos opcionales nulos, error de red, búsqueda sin resultados y producto sin datos. La ejecución local de estas pruebas y de `flutter analyze` debe confirmarse antes de integrar.
+Hay pruebas para el cliente OFF con `MockClient` y para los repositorios de Compra y Despensa: deduplicación, conservación del barcode al marcar como comprado, reutilización de fichas y persistencia del origen, incluido `ticket`.
 
 Siguen pendientes pruebas específicas para:
 - Atomicidad de la transición de pendiente a despensa.
-- Migración de esquema de versión 2 a 3.
 - Carga de datos demo y condición de base vacía.
+
+No hay pruebas de migraciones históricas: durante el desarrollo, cambiar el esquema reinicia la base local.
 
 Ejecutar desde la raíz del proyecto:
 
@@ -116,7 +116,7 @@ flutter test
 flutter analyze
 ```
 
-El primer comando regenera `lib/core/database/app_database.g.dart` tras modificar las tablas Drift. No se debe editar manualmente ese archivo generado. No afirmar que los comandos se han ejecutado si no se han ejecutado realmente.
+El primer comando regenera `lib/core/database/app_database.g.dart` tras modificar las tablas Drift. No se debe editar manualmente ese archivo generado.
 
 ## 7. Convenciones de trabajo
 
@@ -164,7 +164,7 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 
 - Se añade `ListaRepositorio` en domain y `ListaDriftRepositorio` en data; el provider deja de acceder directamente a Drift.
 - `ListaPendientes` pasa a formar parte del esquema tipado de Drift. La fecha de creación pasa a ser `DateTime`.
-- Se incrementa `schemaVersion` a 3. La migración elimina y recrea únicamente la tabla auxiliar de pendientes; conserva los datos de despensa y descarta los pendientes de prueba de v2.
+- Se incrementa `schemaVersion` a 3. En aquella iteración se recreó únicamente la tabla auxiliar de pendientes; posteriormente se adoptó el reinicio completo de la base de datos para cambios de esquema durante el desarrollo.
 - La transición de pendiente a despensa se ejecuta en una única transacción.
 - La inserción de pendientes comprueba la clave normalizada dentro de una transacción y la tabla aplica una restricción única sobre esa clave.
 - Se centralizan colores y tema en `lib/core/theme`, recuperando `#2D5016` como verde principal.
@@ -173,3 +173,14 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 - El usuario ejecutó `dart run build_runner build --delete-conflicting-outputs` y confirmó que `flutter analyze` termina sin errores.
 - El usuario probó la app en el emulador Android y dio por correcta la animación de eliminación. Se observó una desconexión de Flutter con el dispositivo (`Lost connection to device`) al dejar de estar visible/cerrar la app, sin errores de aplicación asociados en el log compartido.
 - No se implementan tests nuevos en esta PR, según el alcance acordado; no consta una ejecución de `flutter test` para esta PR.
+
+
+### 2026-12-15 — PR #9: añadir productos OFF a Compra y Despensa
+
+- El detalle de OFF permite añadir el producto a la lista de la compra o directamente a la despensa.
+- En Compra se deduplica por barcode para productos OFF y por nombre normalizado para productos manuales. En Despensa se reutiliza la ficha de catálogo cuando corresponde, pero cada alta crea una entrada nueva.
+- `OrigenProducto` registra `manual`, `open_food_facts` o `ticket` en cada pendiente y entrada de despensa. El origen se conserva al pasar de Compra a Despensa.
+- La lista muestra primero los productos añadidos más recientemente.
+- El esquema final es la versión `6`. Durante el desarrollo, `onUpgrade` reinicia las tres tablas; antes de distribuir la app hay que sustituirlo por migraciones probadas que preserven los datos.
+- Se añaden pruebas para deduplicación, conservación del barcode, reutilización de fichas y persistencia del origen.
+

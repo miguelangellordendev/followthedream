@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/presentation/widgets/origen_producto_etiqueta.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../providers/lista_providers.dart';
 
@@ -231,20 +232,28 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                                         ),
                                         const SizedBox(width: 14),
                                         Expanded(
-                                          child: AnimatedDefaultTextStyle(
-                                            duration: const Duration(milliseconds: 200),
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 15,
-                                              color: completando
-                                                  ? AppColors.textSecondary
-                                                  : AppColors.primaryDark,
-                                              decoration: completando
-                                                  ? TextDecoration.lineThrough
-                                                  : TextDecoration.none,
-                                              decorationThickness: 1.5,
-                                            ),
-                                            child: Text(item.nombre),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              AnimatedDefaultTextStyle(
+                                                duration: const Duration(milliseconds: 200),
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 15,
+                                                  color: completando
+                                                      ? AppColors.textSecondary
+                                                      : AppColors.primaryDark,
+                                                  decoration: completando
+                                                      ? TextDecoration.lineThrough
+                                                      : TextDecoration.none,
+                                                  decorationThickness: 1.5,
+                                                ),
+                                                child: Text(item.nombre),
+                                              ),
+                                              const SizedBox(height: 5),
+                                              OrigenProductoEtiqueta(origen: item.origen),
+                                            ],
                                           ),
                                         ),
                                         IconButton(

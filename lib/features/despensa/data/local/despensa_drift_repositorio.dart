@@ -1,8 +1,11 @@
 import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../../core/database/app_database.dart'
     hide Producto, DespensaItem;
+import '../../../../core/domain/origen_producto.dart';
 import '../../../producto/domain/entities/producto.dart';
+import '../../../producto/domain/entities/producto_off.dart';
 import '../../domain/entities/despensa_item.dart';
 import '../../domain/repositories/despensa_repositorio.dart';
 
@@ -36,6 +39,7 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
         unidad: item.unidad,
         caducaEl: item.caducaEl,
         compradoEn: item.createdAt,
+        origen: OrigenProducto.fromStorage(item.origen),
       );
     }).toList();
   }
@@ -43,6 +47,26 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
   @override
   Future<void> anadir(DespensaItem item) async {
     await _db.transaction(() => anadirEnTransaccion(item));
+  }
+
+  @override
+  Future<void> anadirDesdeOff(ProductoOff producto) async {
+    final barcode = producto.barcode.trim();
+    final nombre = producto.nombre?.trim();
+    final nombreFinal =
+        nombre == null || nombre.isEmpty ? 'Producto sin nombre ($barcode)' : nombre;
+    final uuid = const Uuid();
+    await _db.transaction(() => anadirEnTransaccion(
+          DespensaItem(
+            id: uuid.v4(),
+            producto: Producto(
+              id: uuid.v4(),
+              nombre: nombreFinal,
+              offBarcode: barcode.isEmpty ? null : barcode,
+            ),
+            origen: OrigenProducto.openFoodFacts,
+          ),
+        ));
   }
 
   Future<void> anadirEnTransaccion(DespensaItem item) async {
@@ -72,17 +96,17 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
             cantidad: Value(item.cantidad),
             unidad: Value(item.unidad),
             caducaEl: Value(item.caducaEl),
+            origen: Value(item.origen.valor),
           ),
         );
   }
 
   Future<Producto?> _buscarProductoPorBarcode(String barcode) async {
-    final productos = await (_db.select(_db.productos)
+    final producto = await (_db.select(_db.productos)
           ..where((producto) => producto.offBarcode.equals(barcode)))
-        .get();
+        .getSingleOrNull();
 
-    if (productos.isEmpty) return null;
-    final producto = productos.first;
+    if (producto == null) return null;
     return Producto(
       id: producto.id,
       nombre: producto.nombre,
@@ -127,6 +151,7 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
         cantidad: Value(item.cantidad),
         unidad: Value(item.unidad),
         caducaEl: Value(item.caducaEl),
+        origen: Value(item.origen.valor),
       ));
     });
   }

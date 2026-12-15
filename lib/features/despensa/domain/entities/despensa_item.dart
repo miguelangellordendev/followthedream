@@ -1,3 +1,4 @@
+import '../../../../core/domain/origen_producto.dart';
 import '../../../producto/domain/entities/producto.dart';
 
 class DespensaItem {
@@ -7,6 +8,7 @@ class DespensaItem {
   final String unidad;
   final DateTime? caducaEl;
   final DateTime? compradoEn;
+  final OrigenProducto origen;
 
   const DespensaItem({
     required this.id,
@@ -15,5 +17,6 @@ class DespensaItem {
     this.unidad = 'ud',
     this.caducaEl,
     this.compradoEn,
+    this.origen = OrigenProducto.manual,
   });
 }

@@ -22,6 +22,8 @@ class DespensaItems extends Table {
   DateTimeColumn get caducaEl => dateTime().nullable()();
   DateTimeColumn get createdAt =>
       dateTime().withDefault(currentDateAndTime)();
+  TextColumn get origen =>
+      text().withDefault(const Constant('manual'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -30,9 +32,12 @@ class DespensaItems extends Table {
 class ListaPendientes extends Table {
   TextColumn get id => text()();
   TextColumn get nombre => text()();
-  TextColumn get nombreNormalizado => text().unique()();
+  TextColumn get nombreNormalizado => text()();
+  TextColumn get offBarcode => text().nullable()();
   DateTimeColumn get createdAt =>
       dateTime().withDefault(currentDateAndTime)();
+  TextColumn get origen =>
+      text().withDefault(const Constant('manual'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -47,23 +52,52 @@ class AppDatabase extends _$AppDatabase {
   final bool _cargarDatosDemo;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
+          await _crearIndicesUnicos();
         },
         onUpgrade: (m, from, to) async {
-          if (from < 3) {
-            await customStatement('DROP TABLE IF EXISTS lista_pendientes');
-            await m.createTable(listaPendientes);
-          }
+          // Reintroducir migraciones reales antes de distribuir la app a otros usuarios.
+          await customStatement('DROP TABLE IF EXISTS despensa_items');
+          await customStatement('DROP TABLE IF EXISTS lista_pendientes');
+          await customStatement('DROP TABLE IF EXISTS productos');
+          await m.createAll();
+          await _crearIndicesUnicos();
         },
         beforeOpen: (_) async {
           if (_cargarDatosDemo) await _insertarDatosDemoSiVacia();
         },
       );
+
+  Future<void> _crearIndicesUnicos() async {
+    try {
+      await customStatement('''
+        CREATE UNIQUE INDEX IF NOT EXISTS productos_off_barcode_unique_idx
+        ON productos (off_barcode)
+        WHERE off_barcode IS NOT NULL
+      ''');
+      await customStatement('''
+        CREATE UNIQUE INDEX IF NOT EXISTS lista_pendientes_off_barcode_unique_idx
+        ON lista_pendientes (off_barcode)
+        WHERE off_barcode IS NOT NULL
+      ''');
+      await customStatement('''
+        CREATE UNIQUE INDEX IF NOT EXISTS lista_pendientes_manual_nombre_unique_idx
+        ON lista_pendientes (nombre_normalizado)
+        WHERE off_barcode IS NULL
+      ''');
+    } catch (error) {
+      throw StateError(
+        'No se pudieron crear los índices únicos de códigos de barras y '
+        'nombres manuales. La migración se ha cancelado para evitar datos '
+        'duplicados: $error',
+      );
+    }
+  }
 
   Future<void> _insertarDatosDemoSiVacia() async {
     final totalProductos = await (selectOnly(productos)
