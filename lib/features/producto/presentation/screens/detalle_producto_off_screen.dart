@@ -195,7 +195,7 @@ class _AtribucionOff extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 12),
       child: Text(
-        'Datos de Open Food Facts · Base de datos bajo licencia ODbL 1.0.0',
+        'Datos de Open Food Facts · ODbL 1.0.0 · Imágenes CC BY-SA 3.0',
         textAlign: TextAlign.center,
         style: TextStyle(color: AppColors.muted, fontSize: 11),
       ),
