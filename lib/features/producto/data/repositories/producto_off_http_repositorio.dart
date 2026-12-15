@@ -121,6 +121,9 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
     await _respetarIntervaloConsultaProducto();
     try {
       final response = await _client.get(uri, headers: _headers).timeout(timeout);
+      if (response.statusCode == 404) {
+        throw const ProductoOffSinResultadosException();
+      }
       _validarRespuesta(response);
       final json = _decodificar(response.body);
       final product = json['product'];
