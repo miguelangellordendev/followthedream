@@ -6,6 +6,7 @@ import '../../../../core/database/app_database.dart'
 import '../../../despensa/data/local/despensa_drift_repositorio.dart';
 import '../../../despensa/domain/entities/despensa_item.dart';
 import '../../../producto/domain/entities/producto.dart';
+import '../../../producto/domain/entities/producto_off.dart';
 import '../../domain/entities/lista_pendiente.dart';
 import '../../domain/repositories/lista_repositorio.dart';
 
@@ -24,34 +25,64 @@ class ListaDriftRepositorio implements ListaRepositorio {
               id: row.id,
               nombre: row.nombre,
               creadoEn: row.createdAt,
+              offBarcode: row.offBarcode,
             ))
         .toList();
   }
 
   @override
   Future<bool> anadir(String nombre) async {
-    final limpio = nombre.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final limpio = _normalizarTexto(nombre);
     if (limpio.isEmpty) return false;
+    return _anadirPendiente(nombre: limpio);
+  }
 
-    final nombreNormalizado = limpio.toLowerCase();
+  @override
+  Future<bool> anadirDesdeOff(ProductoOff producto) async {
+    final barcode = producto.barcode.trim();
+    final nombre = _normalizarTexto(producto.nombre ?? '');
+    final nombreFinal =
+        nombre.isEmpty ? 'Producto sin nombre ($barcode)' : nombre;
+    return _anadirPendiente(
+      nombre: nombreFinal,
+      offBarcode: barcode.isEmpty ? null : barcode,
+    );
+  }
 
+  Future<bool> _anadirPendiente({
+    required String nombre,
+    String? offBarcode,
+  }) async {
+    final nombreNormalizado = nombre.toLowerCase();
     return _db.transaction(() async {
-      final duplicado = await (_db.select(_db.listaPendientes)
-            ..where((pendiente) =>
-                pendiente.nombreNormalizado.equals(nombreNormalizado)))
-          .getSingleOrNull();
+      final barcode = offBarcode?.trim();
+      final duplicado = barcode == null || barcode.isEmpty
+          ? await (_db.select(_db.listaPendientes)
+                ..where((pendiente) =>
+                    pendiente.offBarcode.isNull() &
+                    pendiente.nombreNormalizado.equals(nombreNormalizado)))
+              .getSingleOrNull()
+          : await (_db.select(_db.listaPendientes)
+                ..where((pendiente) => pendiente.offBarcode.equals(barcode)))
+              .getSingleOrNull();
       if (duplicado != null) return false;
 
       await _db.into(_db.listaPendientes).insert(
             ListaPendientesCompanion.insert(
               id: const Uuid().v4(),
-              nombre: limpio,
+              nombre: nombre,
               nombreNormalizado: nombreNormalizado,
+              offBarcode: Value(barcode == null || barcode.isEmpty
+                  ? null
+                  : barcode),
             ),
           );
       return true;
     });
   }
+
+  String _normalizarTexto(String texto) =>
+      texto.trim().replaceAll(RegExp(r'\s+'), ' ');
 
   @override
   Future<void> eliminar(String id) async {
@@ -73,7 +104,11 @@ class ListaDriftRepositorio implements ListaRepositorio {
       await repositorioDespensa.anadirEnTransaccion(
         DespensaItem(
           id: uuid.v4(),
-          producto: Producto(id: uuid.v4(), nombre: pendiente.nombre),
+          producto: Producto(
+            id: uuid.v4(),
+            nombre: pendiente.nombre,
+            offBarcode: pendiente.offBarcode,
+          ),
           compradoEn: DateTime.now(),
         ),
       );
