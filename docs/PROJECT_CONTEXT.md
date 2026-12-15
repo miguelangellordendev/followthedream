@@ -67,15 +67,14 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 - La fecha de compra se guarda en `DespensaItems.createdAt`; no se añade una columna separada.
 - `origen` registra la vía de incorporación en cada pendiente o entrada de despensa, sin asociarla a la ficha compartida de catálogo. Los valores actuales son `manual`, `open_food_facts` y `ticket`.
 
-### Versionado y migraciones SQLite
+### Esquema SQLite durante el desarrollo
 
-- La versión actual del esquema en esta rama es `5`.
-- `Productos`, `DespensaItems` y `ListaPendientes` están declaradas como tablas Drift. Los índices únicos parciales se crean en la estrategia de migración para permitir múltiples valores `NULL` y aplicar unicidad solo a los códigos presentes.
-- La versión 2 introdujo originalmente `lista_pendientes` como tabla auxiliar con `created_at` de tipo texto.
-- La migración a versión 3 elimina esa tabla auxiliar antigua y la crea de nuevo mediante Drift, con fecha `DateTime`. Se conservan las tablas y los datos de despensa.
-- La migración de versión 3 a 4 reconstruye `lista_pendientes` conservando todos sus registros, añade `offBarcode` nullable y elimina la unicidad global anterior de `nombreNormalizado`. Crea índices únicos parciales para `offBarcode` no nulo y para `nombreNormalizado` cuando `offBarcode` es nulo. También crea un índice único parcial sobre `productos.offBarcode`.
-- La migración de versión 4 a 5 añade `origen` a `lista_pendientes` y `despensa_items`, asignando `manual` a todos los registros existentes.
-- Esta migración descarta los pendientes existentes de la tabla auxiliar v2. Es aceptable en la fase actual de desarrollo del MVP; no se implementa compatibilidad histórica ni conversión de esos datos de prueba.
+- La versión actual del esquema es `6`.
+- `Productos`, `DespensaItems` y `ListaPendientes` están declaradas como tablas Drift.
+- Los índices únicos parciales se crean tanto en instalaciones nuevas como después de un reinicio de esquema.
+- No mantenemos migraciones históricas ni compatibilidad entre versiones durante esta fase del MVP: cuando cambia `schemaVersion`, `onUpgrade` elimina las tablas locales y las vuelve a crear con el esquema actual.
+- Esto implica perder los datos locales al actualizar una instalación cuyo esquema sea anterior. Es intencionado y aceptable mientras la aplicación está en desarrollo y no hay datos de usuarios que debamos conservar.
+- Cuando el producto necesite conservar datos reales entre versiones, diseñaremos migraciones específicas para ese momento, no antes.
 - Las instalaciones nuevas crean las tres tablas mediante `createAll()`.
 
 ### Datos de demostración
@@ -108,8 +107,9 @@ La PR de la lista añadió pruebas para persistencia/deduplicación de pendiente
 
 Siguen pendientes pruebas específicas para:
 - Atomicidad de la transición de pendiente a despensa.
-- Migración de esquema de versión 2 a 3.
 - Carga de datos demo y condición de base vacía.
+
+No mantenemos pruebas de migraciones históricas: durante el desarrollo, una actualización de esquema reinicia la base de datos local intencionadamente.
 
 Ejecutar desde la raíz del proyecto:
 
@@ -167,7 +167,7 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 
 - Se añade `ListaRepositorio` en domain y `ListaDriftRepositorio` en data; el provider deja de acceder directamente a Drift.
 - `ListaPendientes` pasa a formar parte del esquema tipado de Drift. La fecha de creación pasa a ser `DateTime`.
-- Se incrementa `schemaVersion` a 3. La migración elimina y recrea únicamente la tabla auxiliar de pendientes; conserva los datos de despensa y descarta los pendientes de prueba de v2.
+- Se incrementa `schemaVersion` a 3. En aquella iteración se recreó únicamente la tabla auxiliar de pendientes; posteriormente se adoptó el reinicio completo de la base de datos para cambios de esquema durante el desarrollo.
 - La transición de pendiente a despensa se ejecuta en una única transacción.
 - La inserción de pendientes comprueba la clave normalizada dentro de una transacción y la tabla aplica una restricción única sobre esa clave.
 - Se centralizan colores y tema en `lib/core/theme`, recuperando `#2D5016` como verde principal.
