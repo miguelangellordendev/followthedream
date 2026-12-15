@@ -50,7 +50,7 @@ void main() {
       expect(productos.single.nombre, 'Nutella');
       expect(productos.single.marca, 'Ferrero');
       expect(productos.single.kcalPor100g, 539);
-      expect(productos.single.alergenos, 'en:milk, en:soybeans');
+      expect(productos.single.alergenos, 'milk, soybeans');
     });
 
     test('mantiene los campos opcionales a null cuando OFF no los devuelve', () async {
