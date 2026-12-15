@@ -153,6 +153,7 @@ El primer comando regenera `lib/core/database/app_database.g.dart` tras modifica
 - Para búsqueda de texto se usa Search-a-licious (`POST https://search.openfoodfacts.org/search`), ya que la documentación oficial indica que la búsqueda libre no está disponible en la API v2/v3 clásica y que el endpoint de texto antiguo es legacy.
 - Para consultar por código de barras se usa la API de productos v3.6 (`GET https://world.openfoodfacts.org/api/v3.6/product/{barcode}`).
 - Se configura un User-Agent identificativo. El correo está aislado en la constante `userAgent` y debe sustituirse por el correo real de contacto antes de publicar la app.
+- Se añade el permiso `android.permission.INTERNET` al manifiesto principal de Android para que las consultas también funcionen en compilaciones release (debug/profile ya lo declaraban).
 - La búsqueda requiere al menos 3 caracteres, aplica debounce en presentación y un intervalo mínimo de 6 segundos entre búsquedas; las consultas de producto se espacian 4 segundos y se cachean en memoria durante la sesión. No se implementan descargas masivas ni reintentos automáticos.
 - La pestaña Añadir incorpora «Buscar en Open Food Facts» y pantallas de resultados/detalle. La atribución OFF y ODbL 1.0.0 es visible.
 - Se añaden tests con `MockClient` para parseo, campos opcionales nulos, fallo de red y búsqueda vacía; no realizan llamadas reales a OFF. La ejecución de tests y analyzer queda pendiente de validación local.
