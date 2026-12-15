@@ -52,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   final bool _cargarDatosDemo;
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -61,49 +61,16 @@ class AppDatabase extends _$AppDatabase {
           await _crearIndicesUnicos();
         },
         onUpgrade: (m, from, to) async {
-          if (from < 3) {
-            await customStatement('DROP TABLE IF EXISTS lista_pendientes');
-            await m.createTable(listaPendientes);
-          }
-          if (from < 4) {
-            await _migrarListaPendientesConBarcode();
-            await _crearIndicesUnicos();
-          }
-          if (from < 5) {
-            await customStatement(
-              "ALTER TABLE despensa_items ADD COLUMN origen TEXT NOT NULL DEFAULT 'manual'",
-            );
-            await customStatement(
-              "ALTER TABLE lista_pendientes ADD COLUMN origen TEXT NOT NULL DEFAULT 'manual'",
-            );
-          }
+          await customStatement('DROP TABLE IF EXISTS despensa_items');
+          await customStatement('DROP TABLE IF EXISTS lista_pendientes');
+          await customStatement('DROP TABLE IF EXISTS productos');
+          await m.createAll();
+          await _crearIndicesUnicos();
         },
         beforeOpen: (_) async {
           if (_cargarDatosDemo) await _insertarDatosDemoSiVacia();
         },
       );
-
-  Future<void> _migrarListaPendientesConBarcode() async {
-    await customStatement('''
-      CREATE TABLE lista_pendientes_new (
-        id TEXT NOT NULL PRIMARY KEY,
-        nombre TEXT NOT NULL,
-        nombre_normalizado TEXT NOT NULL,
-        off_barcode TEXT NULL,
-        created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', 'now') AS INTEGER) * 1000)
-      )
-    ''');
-    await customStatement('''
-      INSERT INTO lista_pendientes_new
-        (id, nombre, nombre_normalizado, off_barcode, created_at)
-      SELECT id, nombre, nombre_normalizado, NULL, created_at
-      FROM lista_pendientes
-    ''');
-    await customStatement('DROP TABLE lista_pendientes');
-    await customStatement(
-      'ALTER TABLE lista_pendientes_new RENAME TO lista_pendientes',
-    );
-  }
 
   Future<void> _crearIndicesUnicos() async {
     try {
