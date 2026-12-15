@@ -37,7 +37,7 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
             ],
           ),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: const AppColors.primaryDark,
+          backgroundColor: AppColors.primaryDark,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           duration: const Duration(milliseconds: 2200),
@@ -120,7 +120,7 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                   onPressed: _anadir,
                   icon: const Icon(Icons.add),
                   style: IconButton.styleFrom(
-                    backgroundColor: const AppColors.primary,
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     minimumSize: const Size(54, 54),
                     shape: RoundedRectangleBorder(
@@ -140,7 +140,7 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                     'Pendientes',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: const AppColors.muted,
+                          color: AppColors.muted,
                         ),
                   ),
                   const Spacer(),
@@ -182,12 +182,12 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                                     padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
                                     decoration: BoxDecoration(
                                       color: completando
-                                          ? const AppColors.successBackground
-                                          : const AppColors.surface,
+                                          ? AppColors.successBackground
+                                          : AppColors.surface,
                                       border: Border.all(
                                         color: completando
-                                            ? const AppColors.borderSelected
-                                            : const AppColors.border,
+                                            ? AppColors.borderSelected
+                                            : AppColors.border,
                                       ),
                                       borderRadius: BorderRadius.circular(18),
                                     ),
@@ -210,13 +210,13 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                                                   shape: BoxShape.circle,
                                                   border: Border.all(
                                                     color: completando
-                                                        ? const AppColors.primary
-                                                        : const AppColors.checkboxBorder,
+                                                        ? AppColors.primary
+                                                        : AppColors.checkboxBorder,
                                                     width: 1.5,
                                                   ),
                                                   color: completando
-                                                      ? const AppColors.primary
-                                                      : const AppColors.surface,
+                                                      ? AppColors.primary
+                                                      : AppColors.surface,
                                                 ),
                                                 child: Icon(
                                                   Icons.check,
@@ -237,8 +237,8 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                                               fontWeight: FontWeight.w500,
                                               fontSize: 15,
                                               color: completando
-                                                  ? const AppColors.textSecondary
-                                                  : const AppColors.primaryDark,
+                                                  ? AppColors.textSecondary
+                                                  : AppColors.primaryDark,
                                               decoration: completando
                                                   ? TextDecoration.lineThrough
                                                   : TextDecoration.none,
@@ -301,7 +301,7 @@ class _EstadoVacioCompra extends StatelessWidget {
               'Todo comprado',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: const AppColors.primaryDark,
+                    color: AppColors.primaryDark,
                   ),
             ),
             const SizedBox(height: 6),
