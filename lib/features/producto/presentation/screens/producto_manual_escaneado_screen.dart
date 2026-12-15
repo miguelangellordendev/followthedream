@@ -31,23 +31,28 @@ class _ProductoManualEscaneadoScreenState
     final nombre = _nombreController.text.trim();
     if (nombre.isEmpty || _guardando) return;
     setState(() => _guardando = true);
-    final producto = ProductoOff(barcode: widget.barcode, nombre: nombre);
-    if (aCompra) {
-      await ref.read(listaPendienteProvider.notifier).anadirDesdeEscaner(producto);
-    } else {
-      await ref.read(despensaProvider.notifier).anadirDesdeEscaner(producto);
+    try {
+      final producto = ProductoOff(barcode: widget.barcode, nombre: nombre);
+      if (aCompra) {
+        await ref.read(listaPendienteProvider.notifier).anadirDesdeEscaner(producto);
+      } else {
+        await ref.read(despensaProvider.notifier).anadirDesdeEscaner(producto);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              aCompra ? 'Añadido a la lista de la compra' : 'Añadido a la despensa',
+            ),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: AppColors.primaryDark,
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _guardando = false);
     }
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          aCompra ? 'Añadido a la lista de la compra' : 'Añadido a la despensa',
-        ),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.primaryDark,
-      ),
-    );
-    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   @override
