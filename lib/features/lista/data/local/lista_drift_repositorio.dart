@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/database/app_database.dart'
-    hide Producto, DespensaItem;
+    hide Producto, DespensaItem, ListaPendiente;
 import '../../../despensa/data/local/despensa_drift_repositorio.dart';
 import '../../../despensa/domain/entities/despensa_item.dart';
 import '../../../producto/domain/entities/producto.dart';
