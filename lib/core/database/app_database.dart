@@ -22,6 +22,8 @@ class DespensaItems extends Table {
   DateTimeColumn get caducaEl => dateTime().nullable()();
   DateTimeColumn get createdAt =>
       dateTime().withDefault(currentDateAndTime)();
+  TextColumn get origen =>
+      text().withDefault(const Constant('manual'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -34,6 +36,8 @@ class ListaPendientes extends Table {
   TextColumn get offBarcode => text().nullable()();
   DateTimeColumn get createdAt =>
       dateTime().withDefault(currentDateAndTime)();
+  TextColumn get origen =>
+      text().withDefault(const Constant('manual'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -48,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   final bool _cargarDatosDemo;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -64,6 +68,14 @@ class AppDatabase extends _$AppDatabase {
           if (from < 4) {
             await _migrarListaPendientesConBarcode();
             await _crearIndicesUnicos();
+          }
+          if (from < 5) {
+            await customStatement(
+              "ALTER TABLE despensa_items ADD COLUMN origen TEXT NOT NULL DEFAULT 'manual'",
+            );
+            await customStatement(
+              "ALTER TABLE lista_pendientes ADD COLUMN origen TEXT NOT NULL DEFAULT 'manual'",
+            );
           }
         },
         beforeOpen: (_) async {
