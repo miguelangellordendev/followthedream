@@ -78,7 +78,7 @@ class AppDatabase extends _$AppDatabase {
         nombre TEXT NOT NULL,
         nombre_normalizado TEXT NOT NULL,
         off_barcode TEXT NULL,
-        created_at INTEGER NOT NULL
+        created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', 'now') AS INTEGER) * 1000)
       )
     ''');
     await customStatement('''
