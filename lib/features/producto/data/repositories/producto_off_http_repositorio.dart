@@ -27,7 +27,7 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
     'ingredients_text',
   ];
 
-  static final RegExp _barcodePattern = RegExp(r'^\d{8,14});
+  static final RegExp _barcodePattern = RegExp(r'^\d{8,14}$');
 
   final http.Client _client;
   final Uri _searchUri;
@@ -245,7 +245,7 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
     if (value is List) {
       final valores = value
           .whereType<String>()
-          .map((e) => e.trim().replaceFirst(RegExp(r'^[a-z]{2,3}:'), '').replaceAll('-', ' '))
+  static final RegExp _barcodePattern = RegExp(r'^\d{8,14}$');
           .where((e) => e.isNotEmpty);
       final texto = valores.join(', ');
       return texto.isEmpty ? null : texto;
