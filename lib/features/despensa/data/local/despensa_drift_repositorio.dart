@@ -50,7 +50,19 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
   }
 
   @override
-  Future<void> anadirDesdeOff(ProductoOff producto) async {
+  Future<void> anadirDesdeOff(ProductoOff producto) {
+    return _anadirDesdeProducto(producto, OrigenProducto.openFoodFacts);
+  }
+
+  @override
+  Future<void> anadirDesdeEscaner(ProductoOff producto) {
+    return _anadirDesdeProducto(producto, OrigenProducto.escaneado);
+  }
+
+  Future<void> _anadirDesdeProducto(
+    ProductoOff producto,
+    OrigenProducto origen,
+  ) async {
     final barcode = producto.barcode.trim();
     final nombre = producto.nombre?.trim();
     final nombreFinal =
@@ -64,7 +76,7 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
               nombre: nombreFinal,
               offBarcode: barcode.isEmpty ? null : barcode,
             ),
-            origen: OrigenProducto.openFoodFacts,
+            origen: origen,
           ),
         ));
   }
