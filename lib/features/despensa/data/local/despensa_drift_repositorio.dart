@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../../core/database/app_database.dart'
     hide Producto, DespensaItem;
 import '../../../producto/domain/entities/producto.dart';
+import '../../../producto/domain/entities/producto_off.dart';
 import '../../domain/entities/despensa_item.dart';
 import '../../domain/repositories/despensa_repositorio.dart';
 
@@ -45,6 +47,25 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
     await _db.transaction(() => anadirEnTransaccion(item));
   }
 
+  @override
+  Future<void> anadirDesdeOff(ProductoOff producto) async {
+    final barcode = producto.barcode.trim();
+    final nombre = producto.nombre?.trim();
+    final nombreFinal =
+        nombre == null || nombre.isEmpty ? 'Producto sin nombre ($barcode)' : nombre;
+    final uuid = const Uuid();
+    await _db.transaction(() => anadirEnTransaccion(
+          DespensaItem(
+            id: uuid.v4(),
+            producto: Producto(
+              id: uuid.v4(),
+              nombre: nombreFinal,
+              offBarcode: barcode.isEmpty ? null : barcode,
+            ),
+          ),
+        ));
+  }
+
   Future<void> anadirEnTransaccion(DespensaItem item) async {
     final barcode = item.producto.offBarcode?.trim();
     final productoExistente = barcode == null || barcode.isEmpty
@@ -77,12 +98,11 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
   }
 
   Future<Producto?> _buscarProductoPorBarcode(String barcode) async {
-    final productos = await (_db.select(_db.productos)
+    final producto = await (_db.select(_db.productos)
           ..where((producto) => producto.offBarcode.equals(barcode)))
-        .get();
+        .getSingleOrNull();
 
-    if (productos.isEmpty) return null;
-    final producto = productos.first;
+    if (producto == null) return null;
     return Producto(
       id: producto.id,
       nombre: producto.nombre,
