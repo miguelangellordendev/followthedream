@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 
 import '../../data/repositories/producto_off_http_repositorio.dart';
 import '../../domain/entities/producto_off.dart';
+import '../../domain/constants/producto_off_constants.dart';
 import '../../domain/repositories/producto_off_repositorio.dart';
 
 final productoOffHttpClientProvider = Provider<http.Client>((ref) {
