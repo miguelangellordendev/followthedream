@@ -246,8 +246,8 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
       cantidad: _texto(json['quantity']),
       nutriscore: _texto(json['nutriscore_grade']),
       kcalPor100g: kcal,
-      alergenos: _textoFlexible(json['allergens']) ??
-          _textoFlexible(json['allergens_tags']),
+      alergenos: _textoAlergenos(json['allergens']) ??
+          _textoAlergenos(json['allergens_tags']),
       ingredientes: _texto(json['ingredients_text']),
     );
   }
@@ -267,6 +267,16 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
     if (value is! String) return null;
     final limpio = value.trim();
     return limpio.isEmpty ? null : limpio;
+  }
+
+  String? _textoAlergenos(dynamic value) {
+    if (value is! String && value is! List) return null;
+    final elementos = value is List ? value.whereType<String>() : (value as String).split(',');
+    final alergenos = elementos
+        .map((e) => e.trim().replaceFirst(RegExp(r'^[a-z]{2,3}:'), ''))
+        .where((e) => e.isNotEmpty)
+        .join(', ');
+    return alergenos.isEmpty ? null : alergenos;
   }
 
   String? _textoFlexible(dynamic value) {
