@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/despensa_providers.dart';
@@ -64,7 +66,7 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
                   'En casa',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF66766B),
+                        color: const AppColors.muted,
                       ),
                 ),
                 const Spacer(),
@@ -76,7 +78,7 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
                       : Text(
                           '${items.length}',
                           style: const TextStyle(
-                            color: Color(0xFF66806A),
+                            color: AppColors.mutedStrong,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -109,9 +111,9 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
                                     constraints: const BoxConstraints(minHeight: 66),
                                     padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFFFFEFB),
+                                      color: const AppColors.surface,
                                       border: Border.all(
-                                        color: const Color(0xFFE7E5DC),
+                                        color: const AppColors.border,
                                       ),
                                       borderRadius: BorderRadius.circular(18),
                                     ),
@@ -122,7 +124,7 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
                                           height: 44,
                                           alignment: Alignment.center,
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFE8EFE7),
+                                            color: const AppColors.successBackground,
                                             borderRadius: BorderRadius.circular(14),
                                           ),
                                           child: Text(
@@ -130,7 +132,7 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
                                                 ? '?'
                                                 : nombre[0].toUpperCase(),
                                             style: const TextStyle(
-                                              color: Color(0xFF315B3B),
+                                              color: AppColors.successText,
                                               fontSize: 19,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -153,7 +155,7 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
                                               Text(
                                                 _etiquetaCompra(item.compradoEn),
                                                 style: const TextStyle(
-                                                  color: Color(0xFF7A8179),
+                                                  color: AppColors.textSecondary,
                                                   fontSize: 13,
                                                 ),
                                               ),
@@ -166,7 +168,7 @@ class _DespensaScreenState extends ConsumerState<DespensaScreen> {
                                           icon: const Icon(
                                             Icons.delete_outline,
                                             size: 20,
-                                            color: Color(0xFF78847B),
+                                            color: AppColors.mutedLight,
                                           ),
                                           onPressed: () => _eliminar(item.id),
                                         ),
@@ -200,12 +202,12 @@ class _EstadoVacioDespensa extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: const BoxDecoration(
-                color: Color(0xFFF0EDE4),
+                color: AppColors.beige,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.inventory_2_outlined,
-                color: Color(0xFF176B4A),
+                color: AppColors.primary,
                 size: 25,
               ),
             ),
@@ -214,7 +216,7 @@ class _EstadoVacioDespensa extends StatelessWidget {
               'La despensa está vacía',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF26352D),
+                    color: const AppColors.primaryDark,
                   ),
             ),
             const SizedBox(height: 6),
@@ -224,7 +226,7 @@ class _EstadoVacioDespensa extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14,
                 height: 1.5,
-                color: Color(0xFF66766B),
+                color: AppColors.muted,
               ),
             ),
           ],
