@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:followthedream/core/domain/origen_producto.dart';
 import 'package:followthedream/core/database/app_database.dart'
     hide Producto, DespensaItem;
 import 'package:followthedream/features/despensa/data/local/despensa_drift_repositorio.dart';
@@ -52,6 +53,7 @@ void main() {
     expect(items, hasLength(2));
     expect(items.map((item) => item.producto.id).toSet(), {'producto-1'});
     expect(await database.select(database.productos).get(), hasLength(1));
+    expect(items.every((item) => item.origen == OrigenProducto.manual), isTrue);
   });
 
   test('reutiliza productos con el mismo código de barras', () async {
