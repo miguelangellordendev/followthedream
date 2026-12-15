@@ -88,7 +88,7 @@ class _ContenidoDetalle extends ConsumerWidget {
       if (producto.nutriscore != null)
         ('Nutri-Score', producto.nutriscore!.toUpperCase()),
       if (producto.kcalPor100g != null)
-        ('Energía', '\${producto.kcalPor100g!.toStringAsFixed(0)} kcal / 100 g'),
+        ('Energía', '${producto.kcalPor100g!.toStringAsFixed(0)} kcal / 100 g'),
       if (producto.alergenos != null) ('Alérgenos', producto.alergenos!),
       if (producto.ingredientes != null)
         ('Ingredientes', producto.ingredientes!),
