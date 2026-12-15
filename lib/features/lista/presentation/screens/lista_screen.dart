@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/lista_providers.dart';
 
@@ -211,7 +211,7 @@ class _ListaScreenState extends ConsumerState<ListaScreen> {
                                                   border: Border.all(
                                                     color: completando
                                                         ? const AppColors.primary
-                                                        : const Color(0xFF8EA197),
+                                                        : const AppColors.checkboxBorder,
                                                     width: 1.5,
                                                   ),
                                                   color: completando
