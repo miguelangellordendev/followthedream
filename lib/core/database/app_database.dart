@@ -66,6 +66,10 @@ class AppDatabase extends _$AppDatabase {
       );
 
   Future<void> _insertarDatosDemoSiVacia() async {
+    final totalProductos = await (selectOnly(productos)
+          ..addColumns([productos.id.count()]))
+        .map((row) => row.read(productos.id.count()) ?? 0)
+        .getSingle();
     final totalDespensa = await (selectOnly(despensaItems)
           ..addColumns([despensaItems.id.count()]))
         .map((row) => row.read(despensaItems.id.count()) ?? 0)
@@ -74,7 +78,7 @@ class AppDatabase extends _$AppDatabase {
           ..addColumns([listaPendientes.id.count()]))
         .map((row) => row.read(listaPendientes.id.count()) ?? 0)
         .getSingle();
-    if (totalDespensa > 0 || totalPendientes > 0) return;
+    if (totalProductos > 0 || totalDespensa > 0 || totalPendientes > 0) return;
 
     final ahora = DateTime.now();
     final mesPasado = DateTime(ahora.year, ahora.month - 1, 12);
