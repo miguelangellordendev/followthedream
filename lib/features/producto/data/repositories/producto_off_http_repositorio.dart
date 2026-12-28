@@ -151,13 +151,13 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
       }
       _cachePorCodigo[codigo] = resultado;
       return resultado;
-    } on SocketException catch (error) {
+    } on SocketException {
       throw const ProductoOffSinConexionException();
-    } on http.ClientException catch (error) {
+    } on http.ClientException {
       throw const ProductoOffSinConexionException();
-    } on TimeoutException catch (error) {
+    } on TimeoutException {
       throw const ProductoOffTimeoutException();
-    } on ProductoOffException catch (error) {
+    } on ProductoOffException {
       rethrow;
     }
   }
