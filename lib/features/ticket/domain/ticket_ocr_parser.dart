@@ -1,5 +1,5 @@
 class TicketOcrParser {
-  static const _ignorar = ['subtotal', 'total', 'iva', 'impuesto', 'tarjeta', 'efectivo', 'cambio', 'gracias', 'cliente', 'fecha', 'hora', 'cajero', 'ticket', 'descuento', 'ahorro', 'forma de pago'];
+  static const _ignorar = ['subtotal', 'total', 'iva', 'impuesto', 'tarjeta', 'efectivo', 'cambio', 'gracias', 'cliente', 'fecha', 'hora', 'cajero', 'ticket', 'descuento', 'ahorro', 'forma de pago', 'supermercado', 'mercadona', 'carrefour', 'lidl'];
 
   List<String> parse(String texto) {
     final resultado = <String>[];
