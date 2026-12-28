@@ -151,9 +151,10 @@ class _ErrorCodigo extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mensaje = error is ProductoOffException
+    final mensaje = error is ProductoOffSinConexionException ||
+            error is ProductoOffTimeoutException
         ? (error as ProductoOffException).mensaje
-        : 'No se ha podido consultar el producto.';
+        : 'No se ha podido consultar el producto. Inténtalo de nuevo o introduce los datos manualmente.';
     return Scaffold(
       appBar: AppBar(title: const Text('No se pudo consultar')),
       body: Padding(
