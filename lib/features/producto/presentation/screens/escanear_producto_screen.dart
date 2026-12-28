@@ -1,4 +1,3 @@
-import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -25,7 +24,6 @@ class _EscanearProductoScreenState extends State<EscanearProductoScreen> {
         continue;
       }
       _procesando = true;
-      developer.log('Código detectado: $valor', name: 'FollowTheDream.scan');
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => ResolverCodigoBarrasScreen(barcode: valor),
