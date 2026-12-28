@@ -36,14 +36,26 @@ class ListaDriftRepositorio implements ListaRepositorio {
   Future<bool> anadir(String nombre) async {
     final limpio = _normalizarTexto(nombre);
     if (limpio.isEmpty) return false;
-    return _anadirPendiente(
-      nombre: limpio,
-      origen: OrigenProducto.manual,
+    return _anadirPendiente(nombre: limpio, origen: OrigenProducto.manual);
+  }
+
+  @override
+  Future<bool> anadirDesdeOff(ProductoOff producto) {
+    return _anadirDesdeProducto(
+      producto,
+      OrigenProducto.openFoodFacts,
     );
   }
 
   @override
-  Future<bool> anadirDesdeOff(ProductoOff producto) async {
+  Future<bool> anadirDesdeEscaner(ProductoOff producto) {
+    return _anadirDesdeProducto(producto, OrigenProducto.escaneado);
+  }
+
+  Future<bool> _anadirDesdeProducto(
+    ProductoOff producto,
+    OrigenProducto origen,
+  ) async {
     final barcode = producto.barcode.trim();
     final nombre = _normalizarTexto(producto.nombre ?? '');
     final nombreFinal =
@@ -51,7 +63,7 @@ class ListaDriftRepositorio implements ListaRepositorio {
     return _anadirPendiente(
       nombre: nombreFinal,
       offBarcode: barcode.isEmpty ? null : barcode,
-      origen: OrigenProducto.openFoodFacts,
+      origen: origen,
     );
   }
 

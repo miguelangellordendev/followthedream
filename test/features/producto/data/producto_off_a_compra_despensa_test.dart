@@ -62,9 +62,12 @@ void main() {
     );
   });
 
-  test('conserva el barcode al pasar un pendiente OFF a despensa', () async {
-    await lista.anadirDesdeOff(leche);
+  test('conserva el barcode y origen escaneado al pasar a despensa', () async {
+    expect(await lista.anadirDesdeEscaner(leche), isTrue);
     final pendiente = (await lista.obtenerTodos()).single;
+
+    expect(pendiente.origen, OrigenProducto.escaneado);
+    expect(pendiente.offBarcode, leche.barcode);
 
     await lista.marcarComprado(pendiente.id);
 
@@ -72,7 +75,21 @@ void main() {
     expect(items, hasLength(1));
     expect(items.single.producto.offBarcode, leche.barcode);
     expect(items.single.producto.nombre, leche.nombre);
-    expect(items.single.origen, OrigenProducto.openFoodFacts);
+    expect(items.single.origen, OrigenProducto.escaneado);
+  });
+
+  test('añadir escaneado directamente a despensa conserva el barcode', () async {
+    await despensa.anadirDesdeEscaner(leche);
+    await despensa.anadirDesdeEscaner(leche);
+
+    final items = await despensa.obtenerTodos();
+    expect(items, hasLength(2));
+    expect(items[0].producto.id, items[1].producto.id);
+    expect(
+      items.every((item) => item.origen == OrigenProducto.escaneado),
+      isTrue,
+    );
+    expect(items.every((item) => item.producto.offBarcode == leche.barcode), isTrue);
   });
 
   test('añadir OFF directamente crea entradas nuevas y reutiliza la ficha', () async {

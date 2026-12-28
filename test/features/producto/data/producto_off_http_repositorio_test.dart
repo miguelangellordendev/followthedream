@@ -91,6 +91,19 @@ void main() {
       expect(producto.ingredientes, isNull);
     });
 
+    test('interpreta un HTTP 404 como producto no encontrado', () async {
+      final client = MockClient((_) async => http.Response('', 404));
+      final repositorio = ProductoOffHttpRepositorio(
+        client: client,
+        productsUri: Uri.parse('https://products.example/api/v3.6/product'),
+      );
+
+      await expectLater(
+        repositorio.obtenerPorCodigoBarras('3017620422003'),
+        throwsA(isA<ProductoOffSinResultadosException>()),
+      );
+    });
+
     test('distingue un producto registrado que todavía no tiene datos', () async {
       final client = MockClient((_) async {
         return http.Response(

@@ -18,6 +18,18 @@ class DespensaMemoriaRepositorio implements DespensaRepositorio {
 
   @override
   Future<void> anadirDesdeOff(ProductoOff productoOff) async {
+    await _anadirDesdeProducto(productoOff, OrigenProducto.openFoodFacts);
+  }
+
+  @override
+  Future<void> anadirDesdeEscaner(ProductoOff producto) async {
+    await _anadirDesdeProducto(producto, OrigenProducto.escaneado);
+  }
+
+  Future<void> _anadirDesdeProducto(
+    ProductoOff productoOff,
+    OrigenProducto origen,
+  ) async {
     final barcode = productoOff.barcode.trim();
     final nombre = productoOff.nombre?.trim();
     final nombreFinal = nombre == null || nombre.isEmpty
@@ -41,7 +53,7 @@ class DespensaMemoriaRepositorio implements DespensaRepositorio {
       DespensaItem(
         id: const Uuid().v4(),
         producto: producto,
-        origen: OrigenProducto.openFoodFacts,
+        origen: origen,
       ),
     );
   }

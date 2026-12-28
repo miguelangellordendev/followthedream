@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../producto/presentation/screens/buscar_producto_off_screen.dart';
+import '../../../producto/presentation/screens/escanear_producto_screen.dart';
 
 class AnadirScreen extends StatelessWidget {
   final VoidCallback onAnadirManual;
@@ -39,11 +40,18 @@ class AnadirScreen extends StatelessWidget {
               },
             ),
             const SizedBox(height: 10),
-            const SizedBox(height: 10),
-            const _OpcionAnadir(
+            _OpcionAnadir(
               icon: Icons.qr_code_scanner,
               titulo: 'Escanear código de barras',
-              descripcion: 'Lee el código del envase y añádelo al momento.',
+              descripcion: 'Busca primero en tus productos y después en Open Food Facts.',
+              proximamente: false,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const EscanearProductoScreen(),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 10),
             const _OpcionAnadir(

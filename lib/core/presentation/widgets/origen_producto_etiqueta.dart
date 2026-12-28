@@ -21,6 +21,11 @@ class OrigenProductoEtiqueta extends StatelessWidget {
           AppColors.successBackground,
           AppColors.successText,
         ),
+      OrigenProducto.escaneado => (
+          Icons.qr_code_scanner,
+          AppColors.beige,
+          AppColors.muted,
+        ),
       OrigenProducto.ticket => (
           Icons.receipt_long_outlined,
           AppColors.beige,

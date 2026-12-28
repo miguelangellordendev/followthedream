@@ -34,6 +34,11 @@ class DespensaNotifier extends AsyncNotifier<List<DespensaItem>> {
     state = AsyncData(await _repo.obtenerTodos());
   }
 
+  Future<void> anadirDesdeEscaner(ProductoOff producto) async {
+    await _repo.anadirDesdeEscaner(producto);
+    state = AsyncData(await _repo.obtenerTodos());
+  }
+
   Future<void> eliminar(String id) async {
     await _repo.eliminar(id);
     state = AsyncData(await _repo.obtenerTodos());

@@ -35,6 +35,12 @@ class ListaPendienteNotifier extends AsyncNotifier<List<ListaPendiente>> {
     return anadido;
   }
 
+  Future<bool> anadirDesdeEscaner(ProductoOff producto) async {
+    final anadido = await _repositorio.anadirDesdeEscaner(producto);
+    if (anadido) state = AsyncData(await _repositorio.obtenerTodos());
+    return anadido;
+  }
+
   Future<void> eliminar(String id) async {
     await _repositorio.eliminar(id);
     state = AsyncData(await _repositorio.obtenerTodos());
