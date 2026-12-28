@@ -26,6 +26,17 @@ class DespensaMemoriaRepositorio implements DespensaRepositorio {
     await _anadirDesdeProducto(producto, OrigenProducto.escaneado);
   }
 
+  @override
+  Future<void> anadirDesdeTicket(String nombre) async {
+    final limpio = nombre.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (limpio.isEmpty) return;
+    _items.add(DespensaItem(
+      id: const Uuid().v4(),
+      producto: Producto(id: const Uuid().v4(), nombre: limpio),
+      origen: OrigenProducto.ticket,
+    ));
+  }
+
   Future<void> _anadirDesdeProducto(
     ProductoOff productoOff,
     OrigenProducto origen,

@@ -27,7 +27,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>FollowTheDream necesita acceso a la cámara para escanear códigos de barras de productos.</string>
+	<string>FollowTheDream necesita acceso a la cámara para escanear productos y tickets de compra.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>FollowTheDream necesita acceso a las fotos para seleccionar imágenes de tickets.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

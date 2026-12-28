@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../producto/presentation/screens/buscar_producto_off_screen.dart';
 import '../../../producto/presentation/screens/escanear_producto_screen.dart';
+import '../../../ticket/presentation/screens/escanear_ticket_screen.dart';
 
 class AnadirScreen extends StatelessWidget {
   final VoidCallback onAnadirManual;
@@ -60,10 +61,16 @@ class AnadirScreen extends StatelessWidget {
               descripcion: 'Haz una foto del producto que tienes delante.',
             ),
             const SizedBox(height: 10),
-            const _OpcionAnadir(
+            _OpcionAnadir(
               icon: Icons.receipt_long_outlined,
               titulo: 'Escanear ticket de compra',
-              descripcion: 'Pasa el ticket y reparte todos los productos de una vez.',
+              descripcion: 'Lee el ticket y añade los productos detectados de una vez.',
+              proximamente: false,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const EscanearTicketScreen(),
+                ),
+              ),
             ),
           ],
         ),

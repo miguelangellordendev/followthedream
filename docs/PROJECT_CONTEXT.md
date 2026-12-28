@@ -207,3 +207,13 @@ El primer comando resuelve dependencias y actualiza `pubspec.lock`. El segundo r
 - La consulta de producto OFF tiene un límite total de 10 segundos, incluida la espera de intervalo. Los errores HTTP técnicos no se muestran al usuario.
 - Se desactivan globalmente los reintentos automáticos de Riverpod en `ProviderScope` mediante `noAutomaticProviderRetry`, centralizado en `lib/core/providers/provider_retry.dart`. La decisión afecta a todos los providers; los reintentos quedan bajo control explícito de la interfaz (botón «Reintentar»). Se añade una prueba que verifica que un provider que lanza una excepción solo se ejecuta una vez.
 - No se modifica el esquema SQLite: se reutilizan el nombre, `offBarcode` y los campos de origen existentes.
+
+
+### 2026-12-28 — Escaneo de tickets con OCR
+
+- Se incorpora fotografía de tickets y reconocimiento de texto en el dispositivo mediante Google ML Kit; las imágenes no se envían a ningún servidor.
+- El parser filtra líneas habituales de totales, impuestos y medios de pago y elimina precios al final de las líneas. La extracción es heurística: el usuario revisa y corrige los nombres antes de incorporarlos.
+- La pantalla permite desmarcar líneas y elegir si los productos se añaden a Compra o directamente a Despensa.
+- Los productos incorporados desde ticket conservan el origen ticket en cada pendiente o entrada de despensa. No se modifica el esquema SQLite.
+- Se añaden image_picker y las descripciones de permisos de cámara/fotos para iOS.
+- La resolución de dependencias y la ejecución de flutter test y flutter analyze quedan pendientes de validación local.

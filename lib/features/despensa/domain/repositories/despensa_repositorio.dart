@@ -6,6 +6,7 @@ abstract class DespensaRepositorio {
   Future<void> anadir(DespensaItem item);
   Future<void> anadirDesdeOff(ProductoOff producto);
   Future<void> anadirDesdeEscaner(ProductoOff producto);
+  Future<void> anadirDesdeTicket(String nombre);
   Future<void> actualizar(DespensaItem item);
   Future<void> eliminar(String id);
 }

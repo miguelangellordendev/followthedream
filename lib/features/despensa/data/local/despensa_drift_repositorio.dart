@@ -59,6 +59,18 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
     return _anadirDesdeProducto(producto, OrigenProducto.escaneado);
   }
 
+  @override
+  Future<void> anadirDesdeTicket(String nombre) {
+    final limpio = nombre.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (limpio.isEmpty) return Future.value();
+    final uuid = const Uuid();
+    return anadir(DespensaItem(
+      id: uuid.v4(),
+      producto: Producto(id: uuid.v4(), nombre: limpio),
+      origen: OrigenProducto.ticket,
+    ));
+  }
+
   Future<void> _anadirDesdeProducto(
     ProductoOff producto,
     OrigenProducto origen,
