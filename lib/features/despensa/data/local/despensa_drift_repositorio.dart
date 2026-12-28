@@ -61,7 +61,7 @@ class DespensaDriftRepositorio implements DespensaRepositorio {
 
   @override
   Future<void> anadirDesdeTicket(String nombre) {
-    final limpio = nombre.trim().replaceAll(RegExp(r'\\s+'), ' ');
+    final limpio = nombre.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (limpio.isEmpty) return Future.value();
     final uuid = const Uuid();
     return anadir(DespensaItem(
