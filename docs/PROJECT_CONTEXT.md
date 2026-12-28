@@ -199,4 +199,5 @@ El primer comando resuelve dependencias y actualiza `pubspec.lock`. El segundo r
 - Si OFF no devuelve producto o no tiene datos, se puede crear una ficha con nombre y código de barras y añadirla a Compra o Despensa.
 - Los productos creados desde el escáner se identifican con el origen `escaneado`; el código queda guardado para reconocer el producto en futuros escaneos.
 - La consulta de producto OFF tiene un límite total de 10 segundos, incluida la espera de intervalo. Los errores HTTP técnicos no se muestran al usuario.
+- Se desactivan globalmente los reintentos automáticos de Riverpod en `ProviderScope`; los reintentos de consultas fallidas quedan bajo control explícito de la interfaz (botón «Reintentar»), evitando que excepciones como un HTTP 404 o un timeout vuelvan a ejecutar automáticamente la consulta.
 - No se modifica el esquema SQLite: se reutilizan el nombre, `offBarcode` y los campos de origen existentes.
