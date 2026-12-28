@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:developer' as developer;
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -102,11 +101,9 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
   Future<ProductoOff?> obtenerPorCodigoBarras(String barcode) async {
     final codigo = barcode.trim();
     final cronometro = Stopwatch()..start();
-    developer.log('Inicio consulta OFF: $codigo', name: 'FollowTheDream.off');
 
     final almacenado = _cachePorCodigo[codigo];
     if (almacenado != null) {
-      developer.log('Resultado obtenido de caché', name: 'FollowTheDream.off');
       if (!_tieneInformacion(almacenado)) {
         throw const ProductoOffSinDatosException();
       }
@@ -124,28 +121,15 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
     );
 
     try {
-      developer.log('Esperando turno de consulta OFF', name: 'FollowTheDream.off');
       await _respetarIntervaloConsultaProducto();
-      developer.log(
-        'Espera terminada tras ${cronometro.elapsedMilliseconds} ms',
-        name: 'FollowTheDream.off',
-      );
       final tiempoRestante = timeout - cronometro.elapsed;
       if (tiempoRestante <= Duration.zero) {
         throw TimeoutException('La consulta ha superado el tiempo máximo.');
       }
 
-      developer.log(
-        'Iniciando GET; timeout restante: ${tiempoRestante.inMilliseconds} ms; URL: $uri',
-        name: 'FollowTheDream.off',
-      );
       final response = await _client
           .get(uri, headers: _headers)
           .timeout(tiempoRestante);
-      developer.log(
-        'Respuesta HTTP ${response.statusCode} tras ${cronometro.elapsedMilliseconds} ms',
-        name: 'FollowTheDream.off',
-      );
       if (response.statusCode == 404) {
         throw const ProductoOffSinResultadosException();
       }
@@ -166,25 +150,14 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
         throw const ProductoOffSinDatosException();
       }
       _cachePorCodigo[codigo] = resultado;
-      developer.log(
-        'Producto mapeado correctamente en ${cronometro.elapsedMilliseconds} ms',
-        name: 'FollowTheDream.off',
-      );
       return resultado;
     } on SocketException catch (error) {
-      developer.log('SocketException tras ${cronometro.elapsedMilliseconds} ms: $error', name: 'FollowTheDream.off');
       throw const ProductoOffSinConexionException();
     } on http.ClientException catch (error) {
-      developer.log('ClientException tras ${cronometro.elapsedMilliseconds} ms: $error', name: 'FollowTheDream.off');
       throw const ProductoOffSinConexionException();
     } on TimeoutException catch (error) {
-      developer.log('Timeout tras ${cronometro.elapsedMilliseconds} ms: $error', name: 'FollowTheDream.off');
       throw const ProductoOffTimeoutException();
     } on ProductoOffException catch (error) {
-      developer.log(
-        'Consulta finalizada con ${error.runtimeType} tras ${cronometro.elapsedMilliseconds} ms',
-        name: 'FollowTheDream.off',
-      );
       rethrow;
     }
   }
