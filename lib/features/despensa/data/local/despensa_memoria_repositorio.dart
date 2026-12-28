@@ -28,7 +28,7 @@ class DespensaMemoriaRepositorio implements DespensaRepositorio {
 
   @override
   Future<void> anadirDesdeTicket(String nombre) async {
-    final limpio = nombre.trim().replaceAll(RegExp(r'\\s+'), ' ');
+    final limpio = nombre.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (limpio.isEmpty) return;
     _items.add(DespensaItem(
       id: const Uuid().v4(),
