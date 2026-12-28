@@ -96,8 +96,8 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 - La atribución de Open Food Facts, la licencia de base de datos ODbL 1.0.0 y la licencia de imágenes CC BY-SA 3.0 se muestran en las pantallas de búsqueda y detalle.
 - Desde el detalle de OFF se puede añadir un producto a Compra o directamente a Despensa. Se guarda localmente y se marca su origen como `open_food_facts`.
 - «Escanear código de barras» abre la cámara y valida códigos numéricos de 8 a 14 dígitos, cubriendo formatos de producto EAN/UPC habituales.
-- Tras escanear, se busca primero en el catálogo local y en los pendientes. Si no existe localmente, se consulta Open Food Facts.
-- Si OFF no tiene el producto o no dispone de datos, se permite introducir el nombre manualmente. El código escaneado se guarda junto al nombre y se reutiliza en futuras búsquedas locales.
+- Tras escanear, se busca primero en el catálogo local y en los pendientes. Si no existe localmente, se consulta Open Food Facts con un límite total de 10 segundos, incluida la espera entre consultas.
+- Si OFF no tiene el producto o no dispone de datos (HTTP 404 incluido), se permite introducir el nombre manualmente. Si hay un error de conexión, timeout u otro fallo de consulta, se muestra una pantalla con reintento y entrada manual, sin exponer detalles HTTP. El código escaneado se guarda junto al nombre y se reutiliza en futuras búsquedas locales.
 - Los productos completados manualmente tras escanear mantienen origen `escaneado`. Las fichas locales guardan por ahora únicamente nombre y código de barras; no se persisten localmente los datos nutricionales de OFF.
 - Compra, Despensa y Añadir permiten desplazamiento vertical cuando el contenido no cabe.
 - La interfaz usa tarjetas individuales, estados vacíos, animaciones y avisos de duplicado.
@@ -198,4 +198,5 @@ El primer comando resuelve dependencias y actualiza `pubspec.lock`. El segundo r
 - El flujo consulta primero el catálogo y los pendientes locales; si no encuentra el código, consulta Open Food Facts.
 - Si OFF no devuelve producto o no tiene datos, se puede crear una ficha con nombre y código de barras y añadirla a Compra o Despensa.
 - Los productos creados desde el escáner se identifican con el origen `escaneado`; el código queda guardado para reconocer el producto en futuros escaneos.
+- La consulta de producto OFF tiene un límite total de 10 segundos, incluida la espera de intervalo. Los errores HTTP técnicos no se muestran al usuario.
 - No se modifica el esquema SQLite: se reutilizan el nombre, `offBarcode` y los campos de origen existentes.
