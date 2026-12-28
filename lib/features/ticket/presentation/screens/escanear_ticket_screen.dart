@@ -115,7 +115,7 @@ class _EscanearTicketScreenState extends ConsumerState<EscanearTicketScreen> {
                   ],
                   if (_error != null) ...[
                     const SizedBox(height: 16),
-                    Text(_error!, style: const TextStyle(color: AppColors.error)),
+                    Text(_error!, style: const TextStyle(color: Colors.red)),
                   ],
                 ],
               ),
