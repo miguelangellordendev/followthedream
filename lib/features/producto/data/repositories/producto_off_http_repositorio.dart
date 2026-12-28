@@ -11,7 +11,7 @@ import '../../domain/repositories/producto_off_repositorio.dart';
 
 class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
   static const String userAgent = 'FollowTheDream/1.0 (contacto@dominio)';
-  static const Duration timeout = Duration(seconds: 12);
+  static const Duration timeout = Duration(seconds: 10);
   static const Duration intervaloMinimoBusqueda = Duration(seconds: 6);
 
   static const List<String> _campos = [
@@ -118,9 +118,11 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
       queryParameters: {'fields': _campos.join(',')},
     );
 
-    await _respetarIntervaloConsultaProducto();
     try {
-      final response = await _client.get(uri, headers: _headers).timeout(timeout);
+      final response = await (() async {
+        await _respetarIntervaloConsultaProducto();
+        return _client.get(uri, headers: _headers);
+      })().timeout(timeout);
       if (response.statusCode == 404) {
         throw const ProductoOffSinResultadosException();
       }
