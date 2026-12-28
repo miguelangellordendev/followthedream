@@ -1,4 +1,3 @@
-import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,16 +23,9 @@ class ResolverCodigoBarrasScreen extends ConsumerWidget {
     return local.when(
       loading: () => const _CargandoCodigo(),
       error: (error, _) {
-        developer.log('La búsqueda local ha fallado: $error', name: 'FollowTheDream.flow');
         return _ErrorCodigo(barcode: barcode, error: error);
       },
       data: (productoLocal) {
-        developer.log(
-          productoLocal == null
-              ? 'Búsqueda local sin resultado; se inicia consulta OFF: $barcode'
-              : 'Producto encontrado localmente: $barcode',
-          name: 'FollowTheDream.flow',
-        );
         if (productoLocal != null) {
           return _ProductoLocalScreen(producto: productoLocal);
         }
@@ -42,7 +34,6 @@ class ResolverCodigoBarrasScreen extends ConsumerWidget {
         return remoto.when(
           loading: () => const _CargandoCodigo(),
           error: (error, _) {
-            developer.log('OFF ha terminado con error: $error', name: 'FollowTheDream.flow');
             if (error is ProductoOffSinResultadosException ||
                 error is ProductoOffSinDatosException) {
               return ProductoManualEscaneadoScreen(barcode: barcode);
@@ -50,10 +41,6 @@ class ResolverCodigoBarrasScreen extends ConsumerWidget {
             return _ErrorCodigo(barcode: barcode, error: error);
           },
           data: (producto) {
-            developer.log(
-              producto == null ? 'OFF no devolvió producto' : 'OFF devolvió producto',
-              name: 'FollowTheDream.flow',
-            );
             if (producto == null) {
               return ProductoManualEscaneadoScreen(barcode: barcode);
             }
