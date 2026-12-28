@@ -9,9 +9,9 @@ void main() {
     () async {
       var intentos = 0;
       final provider = FutureProvider<int>((ref) async {
-      intentos++;
-      throw Exception('Error de consulta');
-    });
+        intentos++;
+        throw Exception('Error de consulta');
+      });
       final container = ProviderContainer(retry: noAutomaticProviderRetry);
       addTearDown(container.dispose);
 
