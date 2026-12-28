@@ -8,8 +8,6 @@ class ProductoLocalRepositorio {
   ProductoLocalRepositorio(this._db);
 
   Future<ProductoOff?> obtenerPorCodigoBarras(String barcode) async {
-    final cronometro = Stopwatch()..start();
-
     final producto = await (_db.select(_db.productos)
           ..where((row) => row.offBarcode.equals(barcode)))
         .getSingleOrNull();
