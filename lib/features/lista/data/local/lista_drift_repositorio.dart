@@ -52,6 +52,13 @@ class ListaDriftRepositorio implements ListaRepositorio {
     return _anadirDesdeProducto(producto, OrigenProducto.escaneado);
   }
 
+  @override
+  Future<bool> anadirDesdeTicket(String nombre) {
+    final limpio = _normalizarTexto(nombre);
+    if (limpio.isEmpty) return Future.value(false);
+    return _anadirPendiente(nombre: limpio, origen: OrigenProducto.ticket);
+  }
+
   Future<bool> _anadirDesdeProducto(
     ProductoOff producto,
     OrigenProducto origen,
