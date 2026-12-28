@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/providers/provider_retry.dart';
 import 'features/despensa/presentation/screens/app_shell.dart';
 
 void main() => runApp(
       ProviderScope(
-        retry: (retryCount, error) => null,
+        retry: noAutomaticProviderRetry,
         child: const App(),
       ),
     );
