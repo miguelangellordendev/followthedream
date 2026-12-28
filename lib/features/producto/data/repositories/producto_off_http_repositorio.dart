@@ -119,10 +119,15 @@ class ProductoOffHttpRepositorio implements ProductoOffRepositorio {
     );
 
     try {
-      final response = await (() async {
-        await _respetarIntervaloConsultaProducto();
-        return _client.get(uri, headers: _headers);
-      })().timeout(timeout);
+      final cronometro = Stopwatch()..start();
+      await _respetarIntervaloConsultaProducto();
+      final tiempoRestante = timeout - cronometro.elapsed;
+      if (tiempoRestante <= Duration.zero) {
+        throw TimeoutException('La consulta ha superado el tiempo máximo.');
+      }
+      final response = await _client
+          .get(uri, headers: _headers)
+          .timeout(tiempoRestante);
       if (response.statusCode == 404) {
         throw const ProductoOffSinResultadosException();
       }
