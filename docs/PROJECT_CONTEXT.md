@@ -25,6 +25,12 @@ La persistencia actual es local por dispositivo, mediante SQLite/Drift. La aplic
 
 Las versiones concretas se mantienen en `pubspec.yaml`.
 
+### Reintentos de providers
+
+- La aplicación desactiva globalmente los reintentos automáticos de Riverpod mediante `noAutomaticProviderRetry`, configurado en el `ProviderScope` raíz desde `lib/main.dart`.
+- La política devuelve `null` para cualquier error: cada operación falla una sola vez y la interfaz decide si ofrece un reintento explícito. Esto evita que errores esperables de consulta (por ejemplo, un producto inexistente en OFF o un timeout) disparen nuevas peticiones y mantengan al usuario esperando.
+- Es una decisión global: afecta a todos los providers, no solo a Open Food Facts. Si en el futuro algún provider necesita reintentos automáticos, habrá que diseñarlos y configurarlos explícitamente de forma selectiva, revisando esta política y sus pruebas.
+
 ## 3. Arquitectura
 
 El código se organiza por funcionalidad y capas:
@@ -105,7 +111,7 @@ La normalización actual no elimina tildes ni distingue marcas, tamaños o varia
 
 ## 6. Pruebas y validación
 
-Hay pruebas para el cliente OFF con `MockClient`, para la búsqueda local por código de barras y para los repositorios de Compra y Despensa: deduplicación, conservación del barcode al marcar como comprado, reutilización de fichas y persistencia del origen, incluido `ticket`.
+Hay pruebas para el cliente OFF con `MockClient`, para la búsqueda local por código de barras, para verificar que Riverpod no reintenta automáticamente providers que fallan y para los repositorios de Compra y Despensa: deduplicación, conservación del barcode al marcar como comprado, reutilización de fichas y persistencia del origen, incluido `ticket`.
 
 Siguen pendientes pruebas específicas para:
 - Atomicidad de la transición de pendiente a despensa.
@@ -199,5 +205,5 @@ El primer comando resuelve dependencias y actualiza `pubspec.lock`. El segundo r
 - Si OFF no devuelve producto o no tiene datos, se puede crear una ficha con nombre y código de barras y añadirla a Compra o Despensa.
 - Los productos creados desde el escáner se identifican con el origen `escaneado`; el código queda guardado para reconocer el producto en futuros escaneos.
 - La consulta de producto OFF tiene un límite total de 10 segundos, incluida la espera de intervalo. Los errores HTTP técnicos no se muestran al usuario.
-- Se desactivan globalmente los reintentos automáticos de Riverpod en `ProviderScope`; los reintentos de consultas fallidas quedan bajo control explícito de la interfaz (botón «Reintentar»), evitando que excepciones como un HTTP 404 o un timeout vuelvan a ejecutar automáticamente la consulta.
+- Se desactivan globalmente los reintentos automáticos de Riverpod en `ProviderScope` mediante `noAutomaticProviderRetry`, centralizado en `lib/core/providers/provider_retry.dart`. La decisión afecta a todos los providers; los reintentos quedan bajo control explícito de la interfaz (botón «Reintentar»). Se añade una prueba que verifica que un provider que lanza una excepción solo se ejecuta una vez.
 - No se modifica el esquema SQLite: se reutilizan el nombre, `offBarcode` y los campos de origen existentes.
