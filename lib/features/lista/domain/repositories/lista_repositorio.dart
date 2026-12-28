@@ -6,6 +6,7 @@ abstract class ListaRepositorio {
   Future<bool> anadir(String nombre);
   Future<bool> anadirDesdeOff(ProductoOff producto);
   Future<bool> anadirDesdeEscaner(ProductoOff producto);
+  Future<bool> anadirDesdeTicket(String nombre);
   Future<void> eliminar(String id);
   Future<void> marcarComprado(String id);
 }
